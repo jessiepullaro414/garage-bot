@@ -68,9 +68,11 @@ def w(xi, yi):
 # The layout. rect = (x0, x1, y0, y1) in inches from the south-west inside corner; h = height in inches.
 # ---------------------------------------------------------------------------------------------------------------
 # Cars, both nose north. OWNER: Mustang about 16 x 6 ft, 10 in under it; Alfa about 12 x 5 ft, 13 in under it.
-# OWNER sketch: where they stand (Mustang 24 in off the west wall, 18 in from the tool chest; Alfa 29 in east of
-# it, its tail 37 in from the fridge). Inches read off a sketch that is not to scale, so GUESSES within a foot or so.
-MUSTANG_RECT = (24, 96, 36, 228)
+# OWNER sketch: where they stand (Mustang 24 in off the west wall; Alfa 29 in east of it, its tail 37 in from the
+# fridge). Inches read off a sketch that is not to scale, so GUESSES within a foot or so.
+# OWNER 2026-12-14: Mustang moved back to 16 in from the garage door, 38 in clear in front of the tool chest; the
+# rover (8.7 in wide) can just squeeze behind it.
+MUSTANG_RECT = (24, 96, 16, 208)
 ALFA_RECT = (125, 185, 69, 213)
 CARS = [
     # name, rect, clearance in, roof m, beltline m, tyre dia m, tyre width m, wheelbase m, front overhang m, colour
@@ -116,11 +118,10 @@ ITEMS = [
 DOCK_OFF = 0.205               # rover centre to its wall when docked (the dock's CAD)
 DOCK = (200, DOCK_OFF / IN, math.pi / 2)   # x in, y in, yaw
 
-# Tour waypoints (inches): out of the dock, west between the fridge and the Alfa, up and back down the aisle between
-# the cars, along the garage door, up and back down the aisle west of the Mustang, up the aisle east of the Alfa
-# to the hoist and back, and home.
-TOUR_IN = [(200, 50), (110, 50), (110, 214), (110, 18), (12, 18), (12, 236), (12, 18), (110, 18), (110, 50),
-           (207, 50), (207, 164), (207, 50), (200, 50), (200, 16)]
+# Tour waypoints (inches): out of the dock, west between the fridge and the Alfa, up the aisle between the cars,
+# round the Mustang's nose, down and back up the aisle west of it, back down between the cars, up the aisle east of
+# the Alfa to the hoist and back, and home.
+TOUR_IN = [(200, 50), (110, 50), (110, 218), (12, 218), (12, 20), (12, 218), (110, 218), (110, 50), (207, 50), (207, 164), (207, 50), (200, 50), (200, 16)]
 
 
 # ---------------------------------------------------------------------------------------------------------------

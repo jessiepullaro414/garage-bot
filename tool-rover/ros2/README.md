@@ -64,7 +64,8 @@ tour against the layout and the layout against itself.
 - 22 x 22 ft. North wall: tool chest (14 in off the west wall), sand blaster, leather chair, Levrack-style shelves to
   the east corner. East wall: metal shelves, the blue table, the engine hoist by the shelves. South wall: the garage
   door behind the Mustang, the fridge behind the Alfa, the side door by the east corner.
-- The 1966 Mustang (16 x 6 ft, 10 in under it) and the Alfa GTV (12 x 5 ft, 13 in under it), both nose north.
+- The 1966 Mustang (16 x 6 ft, 10 in under it, its tail 16 in from the garage door) and the Alfa GTV (12 x 5 ft,
+  13 in under it), both nose north. The SLAM map in docs/ is from before the Mustang moved back 20 in.
 - From the owner since: the Levrack shelves' lowest shelf is 2-3 in off the floor, the tool chest's body about 5 in.
 - GUESSES to check: where exactly the cars stand (read off the sketch), the blaster's and chair's widths, the
   Levrack posts' spacing and upper shelf heights, the doors' widths.

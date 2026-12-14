@@ -36,7 +36,7 @@
       <collision name="east_c"><pose>3.4278 0.0000 1.3000 0.0000 0.0000 0.0000</pose><geometry><box><size>0.1500 6.7056 2.6000</size></box></geometry></collision>
       </link>
     </model>
-    <model name="mustang_1966"><static>true</static><pose>-1.8288 0.0000 0.0000 0.0000 0.0000 0.0000</pose>
+    <model name="mustang_1966"><static>true</static><pose>-1.8288 -0.5080 0.0000 0.0000 0.0000 0.0000</pose>
       <link name="link">
       <visual name="body_v"><pose>0.0000 0.0000 0.5520 0.0000 0.0000 0.0000</pose><geometry><box><size>1.8288 4.7168 0.5960</size></box></geometry><material><ambient>0.3 0.07 0.08 1</ambient><diffuse>0.3 0.07 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
       <collision name="body_c"><pose>0.0000 0.0000 0.5520 0.0000 0.0000 0.0000</pose><geometry><box><size>1.8288 4.7168 0.5960</size></box></geometry></collision>
