@@ -1,7 +1,7 @@
 #!/bin/bash
-# Build the garage buddy ROS 2 workspace inside the ros2-jazzy WSL distro.
-# The source stays here on C: (Project/garage-bot/tool-rover/sim/src); build and install go to ~/gb_ws on ext4.
-#   wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-bot/tool-rover/sim/build.sh
+# Build the tool rover ROS 2 workspace inside the ros2-jazzy WSL distro.
+# The source stays here on C: (Project/garage-bot/tool-rover/ros2/src); build and install go to ~/gb_ws on ext4.
+#   wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-bot/tool-rover/ros2/build.sh
 set -eo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)/src"
 WS="$HOME/gb_ws"

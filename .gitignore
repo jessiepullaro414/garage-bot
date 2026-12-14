@@ -3,6 +3,6 @@ common/cad/out/
 __pycache__/
 *.pyc
 # colcon, if it is ever run inside the checkout instead of ~/gb_ws
-tool-rover/sim/build/
-tool-rover/sim/install/
-tool-rover/sim/log/
+tool-rover/ros2/build/
+tool-rover/ros2/install/
+tool-rover/ros2/log/

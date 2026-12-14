@@ -4,7 +4,7 @@ The repo is laid out by droid, then by part of the droid:
 
   shop-droid/   head chest tray body drive brain power sensors dock
   tread-friend/ head neck hull tracks brain power sensors dock
-  tool-rover/   head turret arm tray base drive brain power sensors dock   (+ sim/, the ROS 2 workspace)
+  tool-rover/   head turret arm tray base drive brain power sensors dock   (+ ros2/, its ROS 2 workspace: Gazebo sim, SLAM)
 
 Every part in build_concepts.py belongs to exactly one folder (FOLDERS below; the first pattern that
 matches wins). This script builds each droid's model (geometry only, no checks, a few seconds each) and

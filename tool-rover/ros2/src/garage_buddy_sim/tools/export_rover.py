@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)
-MECH = os.path.normpath(os.path.join(PKG, "..", "..", "..", "..", "common", "cad"))   # tool-rover/sim/src/<pkg> -> common/cad
+MECH = os.path.normpath(os.path.join(PKG, "..", "..", "..", "..", "common", "cad"))   # tool-rover/ros2/src/<pkg> -> common/cad
 sys.path.insert(0, MECH)
 sys.argv = sys.argv[:1]                     # build_concepts reads its own arguments at import
 

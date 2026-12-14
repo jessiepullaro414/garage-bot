@@ -4,7 +4,7 @@ Its whole job is handing you tools (drawn 2026-12-06): tools ride loose in a dar
 turret behind the tray carries a tilting head that looks down into it, and an arm on the turret picks
 a tool and holds it out to you.
 
-The ROS 2 simulation of it (Gazebo, SLAM, the arm poses, all made from the CAD) is in [sim/](sim/).
+The tool rover in ROS 2 (Jazzy) is in [ros2/](ros2/): a ROS 2 package with its robot description, arm poses and launch files, all made from the CAD, simulated in Gazebo with SLAM.
 
 ## Parts
 

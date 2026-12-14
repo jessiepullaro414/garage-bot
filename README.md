@@ -16,7 +16,7 @@ job, and they share the same insides where they can.
   for it, made from the CAD.
 - **[common/](common/)** holds what the droids share: the CAD scripts that draw all of them, the 3D
   viewer, and the bodies that were drawn and set aside.
-- **[tool-rover/sim/](tool-rover/sim/)** is the tool rover's ROS 2 simulation.
+- **[tool-rover/ros2/](tool-rover/ros2/)** is the tool rover in ROS 2 (Jazzy): its ROS 2 package, simulated in Gazebo with SLAM.
 
 ```
 python common/cad/build_concepts.py [shop tread rover]   # draw, check and export the droids
