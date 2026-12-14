@@ -77,6 +77,7 @@ p.note{margin:0 0 8px;color:var(--ink2);font-size:14px}
       <button data-key="console">Console buddy</button>
       <button data-key="droid">Dome droid</button>
       <button data-key="rover">Tool rover</button>
+      <button data-key="rover_print">Tool rover to print</button>
       <button data-key="vacuum">First draw</button>
     </div>
     <div class="bay">
@@ -160,6 +161,11 @@ const TEXT = {
     lede: "Its whole job is handing you tools. You toss tools loose into the dark tray on its back, no pockets. Its orange head sits on a turret behind the tray and tilts down to look into it, so it sees where each tool lies; the arm on the same turret picks one up, holds it close to its eyes to read the size, then holds it out to you, high or down low by a creeper. Two big wheels, the lidar hidden low in the base behind a smoked band, and a big red stop button on top of its head to slap.",
     good: ["Head looks down into its own tray: finds loose tools without pockets or a claw camera", "Turret turns head and arm together, so the arm always works where the eyes look", "Arm checked in seven poses: folded, three spots in the tray, held up to its eyes, held out high and low", "Holds about 250 g: sockets, screwdrivers, most wrenches", "Lidar sits low inside the base behind a smoked band; four thin posts hide 15 degrees", "Every printed part fits the X1C bed"],
     hard: ["Telling a 10 mm from an 11 mm socket by eye is hard: it reads the size up close, and that is untested", "The strip of tray right in front of the turret is under its chin, out of view", "0.63 g sideways before it tips, 0.9 g braking: drives gently, and slower with the arm out", "Five motors on top: the turret, the head tilt, and three in the arm", "Cables through the turning turret limit it to about 170 degrees each way", "The smoked lidar window is a test until the lidar is tried through it"]
+  },
+  rover_print: {
+    lede: "The tool rover's body made ready to print on the X1C, built to be modular. The body is the part that stays: a shell in two prints, the tray lid, and a floor called the sled. Everything inside bolts to the sled on a 20 mm grid of M3 heat-set inserts, so a new lidar, brain, motor or wheel gets a new small holder, never a new body. For repairs, six screws come out from underneath and the body lifts off; the sled stays standing on its wheels with everything on it. Drag Explode to see it come apart. The motors, wheels and lidar are drawn where they go; their holders come once the parts are in hand.",
+    good: ["Every print fits the X1C bed and needs no supports", "A new or broken part is a small holder to reprint, not the body", "The body lifts off the sled: the axle holes are slots open at the bottom", "Colours by filament change: dark band, cream body, orange rim", "Inserts only where a holder needs one, 72 places on the grid", "Corner posts hide 17 degrees of the lidar's view"],
+    hard: ["The 4.0 mm insert hole is a guess: print the test coupon first", "Holders for the motors, battery, brain and lidar are still to draw, once the parts are bought", "The lidar slot is open; a smoked strip only after the lidar is tried through it", "Cables between the sled and the body need plugs: speaker, switch, jack, charge plates, buttons, turret", "The turret, head and arm on top are not print-ready yet"]
   },
   vacuum: {
     lede: "The first draw: a 250 mm round robot. Kept to compare against; it reads too much like a robot vacuum.",

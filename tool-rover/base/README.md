@@ -14,3 +14,38 @@ The base shells, lidar band and the floors inside.
 
 Printed parts come out as `common/cad/out/rover/stl/<part>.stl` after `python common/cad/build_concepts.py rover`.
 <!-- PARTS:END -->
+
+## Printing the body (2026-12-14)
+
+The concept parts above are the look. The body to print is `common/cad/build_rover_print.py`: the same outline, made
+ready for the X1C and modular, so a new lidar, brain, motor or wheel never needs a new body.
+
+- **The body stays:** `shell_bottom`, `shell_top`, `tray_lid` and the `sled` (the floor).
+- **Everything inside is a module:** a small plate that bolts to the sled's 20 mm grid of M3 heat-set inserts. Put
+  inserts only where a module needs them. A new part gets a new plate.
+- **Repairs:** take out the six countersunk screws under the sled and lift the body off. The sled stays standing on
+  its wheels and casters with everything on it, because the axle holes are slots open at the bottom. The cables
+  between the sled and the body (speaker, switch, jack, charge plates, lid buttons, turret) need plugs.
+
+Run `python common/cad/build_rover_print.py`. It writes `common/cad/out/rover_print/print/*.stl`, each laid flat the
+way it prints, so drop them straight into Bambu Studio. No supports.
+
+| Print | Material | Size, mm | About | How |
+|---|---|---|---|---|
+| `coupon_grid`, `coupon_post`, `coupon_column` | PETG, ASA | small | 10 g | **Print first.** Press an insert into each of the 3.9 / 4.0 / 4.1 mm holes (1, 2, 3 nubs) and pick the one that holds without cracking; screw an M3 x 25 through the post into the column |
+| `shell_bottom` | ASA | 240 x 170 x 80 | 137 g | Upside down as written. Dark filament for the first 5 mm (the band), then cream |
+| `shell_top` | ASA | 240 x 170 x 45 | 52 g | Upside down as written. Cream for the first 22 mm, then dark (the band and its posts) |
+| `tray_lid` | ASA | 240 x 170 x 21 | 127 g | As it sits. Dark for the 3 mm floor, then orange for the rim |
+| `sled` | PETG | 235 x 165 x 7 | 116 g | Flat |
+| `caster_front`, `caster_rear` | PETG | 52 x 28 x 19 | 10 g each | Flange down; the steel ball snaps in |
+
+The colour changes are filament changes at a layer height (AMS, or a pause in Bambu Studio). If the 4.0 mm hole is wrong,
+change `INSERT_D` in the script and rebuild.
+
+Hardware: M3 heat-set inserts about 5.7 mm long (14, plus one for every grid place used); 4 x M3 x 50 socket head
+through the corner posts; 4 x M3 x 8 countersunk for the lid; 6 x M3 x 8 countersunk up through the sled; 4 x M3 x 10
+for the casters; two 3/4 in steel balls.
+
+Still to draw, once the parts are in hand: the motor, battery, brain and lidar holders, the board plates, and a
+print-ready turret, head and arm. The rear cliff sensor moved to (-110, 36) mm, off the rear caster it looked
+into in the concept.
