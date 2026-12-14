@@ -62,11 +62,24 @@ INSERT_D, INSERT_DEPTH = 4.0, 7.0            # OWNER: worked with their 5 mm M3 
 M3_CLEAR = 3.4
 FLOOR_T, DOT_R, DOT_H, PITCH = 3.0, 4.0, 4.0, 20.0   # sled plate, grid dots (modules sit on them), grid pitch
 FIT = 0.3                                    # sled to wall gap, each side
-POST_R, POST_C = 5.0, 20.0                   # corner post radius, its centre's distance from the corner arc centre
+POST_R, POST_C = 5.0, 19.0                   # corner post radius, its centre's distance from the corner arc centre: 1 mm
+                                             # inside the outer skin (touching it made the STLs non-manifold)
 COL_Z0 = 45.0                                # where the corner columns stop in the bottom shell
 TOF = ((104.0, 66.0), (104.0, -66.0), (-110.0, 36.0))   # cliff sensor windows (rear one moved off the caster)
 CASTERS = ((100.0, 0.0), (-100.0, 1.5))      # x, lift: the rear one rides 1.5 mm high as a tip stop
 LID_SCREWS = [(sx * 60.0, sy * (iy - 5.5)) for sx in (1, -1) for sy in (1, -1)]
+
+
+def caster_cup(x, floor_under, lift=0.0, ball_r=SMALL_BALL_R):
+    """cad.caster(), but the ball pocket's sphere lies on its side with its poles in two of the four slits. Upright,
+    its top pole sat on the pocket's surface, and that point meshed into a non-manifold STL."""
+    zc = ball_r + lift
+    z0 = zc - ball_r * 0.37
+    pocket = cq.Workplane("XY").sphere(ball_r + 0.25).rotate((0, 0, 0), (-1, 1, 0), 90).translate((x, 0, zc))
+    cup = cyl_z(ball_r + 4.5, z0, floor_under, x, 0).cut(pocket)
+    for k in range(4):
+        cup = cup.cut(rbox(45 + 90 * k, ball_r * 0.5, ball_r + 6, 1.2, z0 - 1, zc + 2).translate((x, 0, 0)))
+    return cup, sphere(ball_r, (x, 0, zc))
 
 
 def corner_posts():
@@ -189,7 +202,7 @@ def build():
 
     # --- the first two modules: ball casters, bolted up into the grid -----------------------------------------
     for nm, (x, lift) in zip(("front", "rear"), CASTERS):
-        cup, ball = caster(x, Z0, lift)
+        cup, ball = caster_cup(x, Z0, lift)
         fl = box(x - 12, x + 12, -26, 26, Z0 - 3, Z0)
         for y in (-20.0, 20.0):
             fl = fl.cut(cyl_z(M3_CLEAR / 2, Z0 - 4, Z0 + 1, x, y)).cut(cyl_z(3.1, Z0 - 4, Z0 - 1.5, x, y))
