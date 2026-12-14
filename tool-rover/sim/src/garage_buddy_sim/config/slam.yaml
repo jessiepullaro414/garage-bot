@@ -1,0 +1,16 @@
+# slam_toolbox (online async) for the tool rover: builds a map of the garage while you drive
+slam_toolbox:
+  ros__parameters:
+    mode: mapping
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /scan
+    resolution: 0.03               # 3 cm cells: a garage is small and full of legs
+    max_laser_range: 12.0          # RPLIDAR C1
+    min_laser_range: 0.16          # skip the band's own four posts (133 mm out), real robot and sim alike
+    minimum_travel_distance: 0.1
+    minimum_travel_heading: 0.15
+    map_update_interval: 2.0
+    transform_publish_period: 0.05
+    do_loop_closing: true

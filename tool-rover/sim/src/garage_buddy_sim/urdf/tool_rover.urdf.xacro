@@ -1,0 +1,228 @@
+<?xml version="1.0"?>
+<!--
+  Tool rover for ROS 2 Jazzy + Gazebo Harmonic (2026-12-12).
+  Shapes, masses and joint places come from the CAD through rover_generated.xacro (tools/export_rover.py).
+  This file adds the joints, simple collision shapes, the sensors and the Gazebo plugins.
+
+  Frames: base_link on the floor under the axle, x forward: the CAD origin. No separate base_footprint: Gazebo's
+          converter drops surface settings (the casters' zero friction) on links merged into another.
+  Joints:  wheel_left/right_joint  continuous, driven by the diff-drive plugin from /cmd_vel
+           turret_joint            +-170 deg, turns head and arm together           /turret/cmd   (rad)
+           head_tilt_joint         45 deg down into the tray, 20 deg up               /head_tilt/cmd
+           shoulder_joint          upper arm from straight forward, up is positive   /shoulder/cmd
+           elbow_joint             forearm relative to the upper arm                  /elbow/cmd
+  Sensors: RPLIDAR C1 inside the base (/scan, scans through the band's slot, so the four posts show)
+           two Camera Module 3 Wide eyes in the head (/camera/left/image, /camera/right/image)
+-->
+<robot name="tool_rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="cameras" default="true"/>
+  <xacro:include filename="$(find garage_buddy_sim)/urdf/rover_generated.xacro"/>
+
+  <xacro:property name="PI" value="3.14159265"/>
+  <xacro:property name="ball_r" value="0.009525"/>   <!-- 3/4 in steel caster balls -->
+  <xacro:property name="orange"><material name="gb_arm_orange"><color rgba="0.94 0.55 0.24 1"/></material></xacro:property>
+  <xacro:property name="servo_blue"><material name="gb_servo_blue"><color rgba="0.15 0.25 0.55 1"/></material></xacro:property>
+  <xacro:property name="claw_black"><material name="gb_claw_black"><color rgba="0.10 0.10 0.11 1"/></material></xacro:property>
+
+  <xacro:macro name="box_inertia" params="m x y z ox:=0 oy:=0 oz:=0">
+    <inertial><origin xyz="${ox} ${oy} ${oz}"/><mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0" iyy="${m*(x*x+z*z)/12}" iyz="0" izz="${m*(x*x+y*y)/12}"/></inertial>
+  </xacro:macro>
+
+  <!-- ===================== base ===================== -->
+  <link name="base_link">
+    <xacro:cad_base_link_body/>
+    <collision>
+      <origin xyz="0 0 ${(cad_base_bottom + cad_deck_top + 0.018) / 2}"/>
+      <geometry><box size="${cad_base_length} ${cad_base_width} ${cad_deck_top + 0.018 - cad_base_bottom}"/></geometry>
+    </collision>
+    <!-- casters: the rear one stands 1.5 mm off the floor, a tip stop (CAD) -->
+    <collision>  <!-- front caster --><origin xyz="0.100 0 ${ball_r}"/><geometry><sphere radius="${ball_r}"/></geometry></collision>
+    <collision>  <!-- rear caster --><origin xyz="-0.100 0 ${ball_r + 0.0015}"/><geometry><sphere radius="${ball_r}"/></geometry></collision>
+  </link>
+
+  <xacro:macro name="wheel" params="side xyz">
+    <joint name="wheel_${side}_joint" type="continuous">
+      <parent link="base_link"/><child link="wheel_${side}"/>
+      <origin xyz="${xyz}"/><axis xyz="0 1 0"/>
+      <dynamics damping="0.01" friction="0.0"/>
+    </joint>
+    <link name="wheel_${side}">
+      <xacro:call macro="cad_wheel_${side}_body"/>
+      <!-- a sphere, not a cylinder: Gazebo's DART engine handles cylinder-on-floor contact badly and the wheels
+           slipped metres over a 12 m tour. Only the floor contact matters; self-collision is off. -->
+      <collision><geometry><sphere radius="${cad_wheel_radius}"/></geometry></collision>
+    </link>
+    <gazebo reference="wheel_${side}">
+      <collision><surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface></collision>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel side="left" xyz="${cad_wheel_left_xyz}"/>
+  <xacro:wheel side="right" xyz="${cad_wheel_right_xyz}"/>
+
+  <!-- casters roll, so no friction on the base's collisions (the box never touches the floor: 25 mm clearance) -->
+  <gazebo reference="base_link">
+    <mu1>0.0</mu1><mu2>0.0</mu2>
+  </gazebo>
+
+  <!-- ===================== lidar: RPLIDAR C1 on its shelf inside the base ===================== -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/><child link="lidar_link"/><origin xyz="${cad_lidar_xyz}"/>
+  </joint>
+  <link name="lidar_link"/>
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <topic>/scan</topic>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan><horizontal><samples>500</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+              <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical></scan>
+        <range><min>0.05</min><max>12.0</max><resolution>0.01</resolution></range>  <!-- C1 datasheet: 0.05-12 m (white) -->
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================== turret ===================== -->
+  <joint name="turret_joint" type="revolute">
+    <parent link="base_link"/><child link="turret"/>
+    <origin xyz="${cad_turret_xyz}"/><axis xyz="0 0 1"/>
+    <limit lower="${-170*PI/180}" upper="${170*PI/180}" effort="2.0" velocity="2.0"/>
+    <dynamics damping="0.05"/>
+  </joint>
+  <link name="turret">
+    <xacro:cad_turret_body/>
+    <collision><origin xyz="0 0 ${cad_turret_height/2}"/><geometry><cylinder radius="${cad_turret_radius}" length="${cad_turret_height}"/></geometry></collision>
+  </link>
+
+  <!-- ===================== head ===================== -->
+  <joint name="head_tilt_joint" type="revolute">
+    <parent link="turret"/><child link="head"/>
+    <origin xyz="${cad_tilt_xyz}"/><axis xyz="0 1 0"/>   <!-- positive = nose down -->
+    <limit lower="${-cad_tilt_up}" upper="${cad_tilt_down}" effort="1.0" velocity="3.0"/>
+    <dynamics damping="0.02"/>
+  </joint>
+  <link name="head">
+    <xacro:cad_head_body/>
+    <collision><origin xyz="0 0 0"/><geometry><box size="0.080 0.168 0.076"/></geometry></collision>
+  </link>
+
+  <xacro:macro name="camera" params="side xyz">
+    <joint name="camera_${side}_joint" type="fixed">
+      <parent link="head"/><child link="camera_${side}"/><origin xyz="${xyz}"/>
+    </joint>
+    <link name="camera_${side}"/>
+    <joint name="camera_${side}_optical_joint" type="fixed">
+      <parent link="camera_${side}"/><child link="camera_${side}_optical"/><origin rpy="${-PI/2} 0 ${-PI/2}"/>
+    </joint>
+    <link name="camera_${side}_optical"/>
+    <xacro:if value="$(arg cameras)">
+      <gazebo reference="camera_${side}">
+        <sensor name="camera_${side}" type="camera">
+          <gz_frame_id>camera_${side}_optical</gz_frame_id>
+          <topic>/camera/${side}/image</topic>
+          <update_rate>15</update_rate>
+          <always_on>true</always_on>
+          <camera>
+            <camera_info_topic>/camera/${side}/camera_info</camera_info_topic>
+            <horizontal_fov>1.780</horizontal_fov>   <!-- Camera Module 3 Wide: 102 deg horizontal -->
+            <image><width>640</width><height>360</height><format>R8G8B8</format></image>
+            <clip><near>0.03</near><far>20</far></clip>
+          </camera>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:camera side="left" xyz="${cad_camera_left_xyz}"/>
+  <xacro:camera side="right" xyz="${cad_camera_right_xyz}"/>
+
+  <!-- ===================== arm: plain boxes, CAD masses ===================== -->
+  <joint name="shoulder_joint" type="revolute">
+    <parent link="turret"/><child link="upper_arm"/>
+    <origin xyz="${cad_shoulder_xyz}"/><axis xyz="0 -1 0"/>   <!-- positive = up -->
+    <limit lower="${-70*PI/180}" upper="${110*PI/180}" effort="2.0" velocity="2.0"/>
+    <dynamics damping="0.05"/>
+  </joint>
+  <link name="upper_arm">
+    <xacro:box_inertia m="${cad_upper_arm_mass}" x="${cad_arm_l1}" y="0.056" z="0.020" ox="${cad_arm_l1*0.7}"/>
+    <!-- two side plates and the elbow servo at the far end -->
+    <visual><origin xyz="${cad_arm_l1/2} 0.0265 0"/><geometry><box size="${cad_arm_l1} 0.003 0.020"/></geometry><xacro:insert_block name="orange"/></visual>
+    <visual><origin xyz="${cad_arm_l1/2} -0.0265 0"/><geometry><box size="${cad_arm_l1} 0.003 0.020"/></geometry><xacro:insert_block name="orange"/></visual>
+    <visual><origin xyz="${cad_arm_l1 - 0.010} 0 0"/><geometry><box size="0.041 0.024 0.020"/></geometry><xacro:insert_block name="servo_blue"/></visual>
+    <collision><origin xyz="${cad_arm_l1/2} 0 0"/><geometry><box size="${cad_arm_l1} 0.056 0.020"/></geometry></collision>
+  </link>
+  <joint name="elbow_joint" type="revolute">
+    <parent link="upper_arm"/><child link="forearm"/>
+    <origin xyz="${cad_arm_l1} 0 0"/><axis xyz="0 -1 0"/>
+    <limit lower="${-170*PI/180}" upper="${130*PI/180}" effort="1.0" velocity="3.0"/>
+    <dynamics damping="0.03"/>
+  </joint>
+  <link name="forearm">
+    <xacro:box_inertia m="${cad_forearm_mass}" x="${cad_arm_l2}" y="0.004" z="0.016" ox="${cad_arm_l2/2}" oy="0.0155"/>
+    <visual><origin xyz="${cad_arm_l2/2} 0.0155 0"/><geometry><box size="${cad_arm_l2} 0.004 0.016"/></geometry><xacro:insert_block name="orange"/></visual>
+    <collision><origin xyz="${cad_arm_l2/2} 0.0155 0"/><geometry><box size="${cad_arm_l2} 0.004 0.016"/></geometry></collision>
+  </link>
+  <joint name="claw_joint" type="fixed">
+    <parent link="forearm"/><child link="claw"/><origin xyz="${cad_arm_l2} 0 0"/>
+  </joint>
+  <link name="claw">
+    <xacro:box_inertia m="${cad_claw_mass}" x="0.048" y="0.028" z="0.018" ox="0.032" oy="0.012"/>
+    <visual><origin xyz="0.021 0.012 0"/><geometry><box size="0.026 0.028 0.018"/></geometry><xacro:insert_block name="claw_black"/></visual>
+    <visual><origin xyz="0.045 0.001 0"/><geometry><box size="0.022 0.004 0.012"/></geometry><xacro:insert_block name="claw_black"/></visual>
+    <visual><origin xyz="0.045 0.023 0"/><geometry><box size="0.022 0.004 0.012"/></geometry><xacro:insert_block name="claw_black"/></visual>
+    <collision><origin xyz="0.032 0.012 0"/><geometry><box size="0.048 0.028 0.018"/></geometry></collision>
+  </link>
+  <!-- where a held tool sits: the middle of the grip (CAD ARM_GRIP from the wrist) -->
+  <joint name="grip_joint" type="fixed">
+    <parent link="forearm"/><child link="grip"/><origin xyz="${cad_arm_l2 + cad_arm_grip} 0.012 0"/>
+  </joint>
+  <link name="grip"/>
+
+  <!-- ===================== Gazebo plugins ===================== -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>wheel_left_joint</left_joint>
+      <right_joint>wheel_right_joint</right_joint>
+      <wheel_separation>${cad_wheel_separation}</wheel_separation>
+      <wheel_radius>${cad_wheel_radius}</wheel_radius>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+      <!-- 1.61 m/s is the CAD's top speed at a GUESSED 280 rpm; a garage robot should go slower than that -->
+      <max_linear_velocity>1.0</max_linear_velocity>
+      <min_linear_velocity>-0.5</min_linear_velocity>
+      <max_angular_velocity>3.0</max_angular_velocity>
+      <min_angular_velocity>-3.0</min_angular_velocity>
+      <max_linear_acceleration>1.5</max_linear_acceleration>
+      <min_linear_acceleration>-3.0</min_linear_acceleration>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+    </plugin>
+  </gazebo>
+
+  <!-- position control for the servos; velocity commands so gravity does not sag the arm (a real servo holds) -->
+  <xacro:macro name="servo" params="joint topic gain:=6.0 vmax:=2.0 init:=0">
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>${joint}</joint_name>
+        <topic>${topic}</topic>
+        <use_velocity_commands>true</use_velocity_commands>
+        <p_gain>${gain}</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
+        <cmd_max>${vmax}</cmd_max><cmd_min>${-vmax}</cmd_min>
+        <initial_position>${init}</initial_position>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+  <xacro:servo joint="turret_joint" topic="/turret/cmd" vmax="1.5"/>
+  <xacro:servo joint="head_tilt_joint" topic="/head_tilt/cmd" vmax="2.0"/>
+  <!-- the arm wakes up folded, the CAD's ARM_FOLDED pose -->
+  <xacro:servo joint="shoulder_joint" topic="/shoulder/cmd" vmax="1.5" init="${cad_pose_folded_shoulder}"/>
+  <xacro:servo joint="elbow_joint" topic="/elbow/cmd" vmax="2.0" init="${cad_pose_folded_elbow}"/>
+</robot>

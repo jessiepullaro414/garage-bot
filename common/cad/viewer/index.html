@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garage Buddy Bodies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a build sheet for picking one robot body, read at the bench
+   IDEA the shop drawing pinned beside the part: the model large, the numbers that decide it beside it
+   PICTURE the chosen body sitting in its dock on a concrete floor, turnable, explodable, every part named on tap
+   COLOUR concrete grey ground, charcoal ink, safety orange for what matters
+   TYPE Archivo Narrow 700 + Archivo
+   LAYOUT laptop: model left, sheet right; phone: body picker, model, controls, sheet */
+:root{color-scheme:light dark;--bg:light-dark(#e4e2dd,#17181a);--bay:light-dark(#d2cfc8,#232528);--panel:light-dark(#f4f3f0,#1d1f22);--ink:light-dark(#1c1d1f,#ecebe8);--ink2:light-dark(#55575b,#a9abaf);--rule:light-dark(#c9c6bf,#34373b);--acc:light-dark(#d9580f,#f07a2e);--ok:light-dark(#2f7a48,#5cc07f);--warn:light-dark(#b3261e,#f28b82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 410px;height:100%}
+.stage{display:flex;flex-direction:column;min-height:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--rule)}
+.pick button{font:700 17px/1 "Archivo Narrow",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.pick button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bay{position:relative;flex:1 1 auto;min-height:0;background:var(--bay)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);pointer-events:none}
+.tag{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:8px 12px;font-size:14px;pointer-events:none}
+.tag b{display:block;font-weight:600}
+.tag span{color:var(--ink2)}
+.controls{background:var(--panel);border-top:1px solid var(--rule);padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row>b{font:700 15px/1 "Archivo Narrow",sans-serif;width:48px;color:var(--ink2)}
+button.chip,label.chip{font:500 14px/1 Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:38px;padding:0 11px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+button.chip:hover,label.chip:hover{border-color:var(--acc)}
+button.chip:focus-visible,label.chip:focus-within,input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+label.chip input{margin:0;accent-color:var(--acc);width:16px;height:16px}
+.ex{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.ex input{width:140px;accent-color:var(--acc)}
+.sheet{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:22px 20px 32px;display:flex;flex-direction:column;gap:22px}
+h1{font:700 40px/1.05 "Archivo Narrow",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{margin:8px 0 0}
+h2{font:700 20px/1.1 "Archivo Narrow",sans-serif;margin:0 0 8px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs strong{display:block;font:700 25px/1.1 "Archivo Narrow",sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--ink2)}
+.figs .hi{border-top-color:var(--acc)}
+.pros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pros ul{margin:0;padding-left:18px}
+.pros li{margin-bottom:6px;font-size:14px}
+.pros h3{font:700 16px/1.1 "Archivo Narrow",sans-serif;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--ink2)}
+td.n,th.n{text-align:right;padding-left:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr[data-go]{cursor:pointer}
+tr[data-go]:hover td:first-child{color:var(--acc)}
+.split{color:var(--acc)}
+p.note{margin:0 0 8px;color:var(--ink2);font-size:14px}
+@media(max-width:900px){html,body{height:auto}.app{grid-template-columns:1fr;height:auto}.bay{flex:none;height:58svh;min-height:320px}.sheet{border-left:0;border-top:1px solid var(--rule)}h1{font-size:34px}}
+@media(max-width:520px){.pros{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div class="pick" role="toolbar" aria-label="Body">
+      <button data-key="shop" aria-pressed="true">Shop droid</button>
+      <button data-key="tread">Tread friend</button>
+      <button data-key="console">Console buddy</button>
+      <button data-key="droid">Dome droid</button>
+      <button data-key="rover">Tool rover</button>
+      <button data-key="vacuum">First draw</button>
+    </div>
+    <div class="bay">
+      <canvas id="c" aria-label="3D model of the chosen body in its dock"></canvas>
+      <div class="msg" id="msg">Loading the model…</div>
+      <div class="tag" id="tag"><b>Drag to turn, pinch or scroll to zoom</b><span>Tap a part to name it</span></div>
+    </div>
+    <div class="controls">
+      <div class="row" role="toolbar" aria-label="Views">
+        <b>View</b>
+        <button class="chip" data-view="iso" aria-pressed="true">Three-quarter</button>
+        <button class="chip" data-view="front">Front</button>
+        <button class="chip" data-view="side">Side</button>
+        <button class="chip" data-view="top">Top</button>
+        <button class="chip" data-view="under">Underneath</button>
+        <button class="chip" data-view="dock">Docking</button>
+      </div>
+      <div class="row" aria-label="Show or hide">
+        <b>Show</b>
+        <label class="chip"><input type="checkbox" id="g-body" checked> Body</label>
+        <label class="chip"><input type="checkbox" id="g-drive" checked> Drive</label>
+        <label class="chip"><input type="checkbox" id="g-power" checked> Power</label>
+        <label class="chip"><input type="checkbox" id="g-brain" checked> Brain, face, speaker</label>
+        <label class="chip"><input type="checkbox" id="g-sensors" checked> Sensors</label>
+        <label class="chip"><input type="checkbox" id="g-dock" checked> Dock</label>
+        <label class="chip" id="doorchip" hidden><input type="checkbox" id="door" checked> Chest door open</label>
+        <label class="chip" id="armchip" hidden><input type="checkbox" id="arm"> Arm out</label>
+        <label class="chip"><input type="checkbox" id="see"> See inside</label>
+        <span class="ex"><label for="ex">Explode</label><input id="ex" type="range" min="0" max="1" step="0.01" value="0"></span>
+      </div>
+    </div>
+  </div>
+  <aside class="sheet">
+    <div>
+      <h1 id="title">Shop droid</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <section><div class="figs" id="figs"></div></section>
+    <section class="pros">
+      <div><h3>Good</h3><ul id="good"></ul></div>
+      <div><h3>Hard</h3><ul id="hard"></ul></div>
+    </section>
+    <section>
+      <h2>What gets printed</h2>
+      <p class="note">Weights at about 75 % of solid. Orange sizes are bigger than the X1C bed and get split. Tap a row to find the part.</p>
+      <div class="scroll"><table id="print"><thead><tr><th>Part</th><th>Material</th><th class="n">Size, mm</th><th class="n">g</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section>
+      <h2>What gets bought</h2>
+      <div class="scroll"><table id="buy"><thead><tr><th>Part</th><th class="n">g</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section>
+      <h2>Same in all of them</h2>
+      <p class="note">Jetson Orin Nano Super, four 32700 LiFePO4 cells, two 25GA370 gearmotors, RPLIDAR C1, XVF3800 mic array, 50 mm speaker, Pi Pico 2 and power boards, cliff sensors, a dock it backs into. Still to measure: the Jetson's hole pattern, the motors' lengths for the chosen ratio, the mic positions.</p>
+    </section>
+  </aside>
+</div>
+<script>
+const TEXT = {
+  tread: {
+    lede: "The shop droid's friend: shop cameraman and air watch. A low cream hull on two rubber tank tracks, a neck that widens upward with the lidar inside behind a dark band and smoked window, and an orange head that narrows upward and turns on its own. Two lens eyes, both cameras, so it can judge how far away things are. It follows you round the car and films the build or a time-lapse for the build log, and on its rounds it sniffs the air behind the neck vent for carbon monoxide from a running engine and for fuel or solvent vapour, and tells you. A Raspberry Pi 5 runs it; the shop droid's Jetson or the laptop does the heavy thinking over Wi-Fi.",
+    good: ["Tracks roll over cords, hoses, creeper wheels and the lip of the garage door, so it can follow you anywhere", "Steady: 1.18 g braking and 1.2 g sideways before it tips", "Two cameras in the eyes on the Pi 5's two camera ports: depth from the pair, and one films", "Head turns on its own to keep you in frame while the body stays put", "Air board behind its own vent: CO, fuel and solvent vapour, temperature and humidity"],
+    hard: ["The Pi 5 has no video encoder: time-lapse stills are cheap, 1080p video costs a CPU core or two", "The air sensors are not picked yet; CO needs an electrochemical cell, not a cheap heated one", "Tracks scrub when it turns on the spot: more power and more wear than wheels", "Each track is a 580 mm loop: print it as pinned TPU links, or buy a rubber track", "Lidar at 116 mm: low things like a creeper need the cliff sensors", "The smoked lidar window is a test until the lidar is tried through it"]
+  },
+  shop: {
+    lede: "A stout cream body, rounded top and bottom, with an orange belt over a dark lidar band closed by a smoked window, and a dome head that turns to look at you. One big lens eye is the real camera, inside a ring of lights behind a blue iris that can blink, squint and change colour. A small work lamp beside it lights whatever it looks at, and the top of the body is a parts tray with magnets underneath. Its chest door swings down into a little shelf to show a 5 inch info screen, and closes when it's not needed. It talks in beeps and lights, and in words when you ask.",
+    good: ["The head turns on its own and the eye lights up: character without a drawn face", "Work lamp aims where it looks: light under a fender or in the engine bay", "Parts tray round the head inside a rounded rim, 18 mm wide, with magnets under it to hold nuts and sockets", "Chest door folds down into a level shelf; the screen behind it stays put, so its cable never bends", "Every printed part fits the X1C bed whole; lidar hides only 14 degrees"],
+    hard: ["0.47 g sideways before it tips, so turns stay gentle", "Two more motors: the head's gearmotor and the door's micro servo, which only holds light things on the shelf", "The screen sits about 20 mm back in its opening; panel size a guess until picked", "Cables to the head limit it to about 170 degrees each way", "The dome is a 196 mm hemisphere: a long print, and 349 mm tall overall"]
+  },
+  console: {
+    lede: "One cream body from the floor to the top, with soft corners, leaning back a little so its big 7 inch face looks up at you. A panel of chunky buttons underneath that each do something. The wheels hide inside, and the lidar looks out through a thin window band near the floor.",
+    good: ["The face is tilted up toward you, so it seems to look at you, not at your knees", "Every button does something: stop, talk, go home, nudge, volume", "Lidar at 97 mm sees shins, jack stands and floor jacks; only 12 degrees hidden", "No arms or feet yet: simple to print, nothing to catch"],
+    hard: ["0.48 g sideways before it tips, so turns stay gentle", "The face needs a DisplayPort to HDMI adapter on the Jetson; the 7 in panel isn't picked yet", "No front bumper for now: the lidar, cliff sensors and stop button cover it", "The window band is held by four slim corner posts and ribs: check they're stiff enough"]
+  },
+  droid: {
+    lede: "A barrel body with a dome head that turns to look at you, one round screen eye with the camera under it, and the lidar in a slot near the floor.",
+    good: ["The turning head reads as alive even with a simple eye", "Lidar low, three slim posts hide only 20 degrees", "Round body slides into a curved dock and off obstacles", "Mics in the dome hear from the top"],
+    hard: ["Most printing: about 1.4 kg, and the dome is a hemisphere", "One more motor, a 120 mm lazy-susan bearing and a ring gear", "Cables to the head limit it to about 170 degrees each way", "Tallest at 353 mm, and the eye screen is small"]
+  },
+  rover: {
+    lede: "Its whole job is handing you tools. You toss tools loose into the dark tray on its back, no pockets. Its orange head sits on a turret behind the tray and tilts down to look into it, so it sees where each tool lies; the arm on the same turret picks one up, holds it close to its eyes to read the size, then holds it out to you, high or down low by a creeper. Two big wheels, the lidar hidden low in the base behind a smoked band, and a big red stop button on top of its head to slap.",
+    good: ["Head looks down into its own tray: finds loose tools without pockets or a claw camera", "Turret turns head and arm together, so the arm always works where the eyes look", "Arm checked in seven poses: folded, three spots in the tray, held up to its eyes, held out high and low", "Holds about 250 g: sockets, screwdrivers, most wrenches", "Lidar sits low inside the base behind a smoked band; four thin posts hide 15 degrees", "Every printed part fits the X1C bed"],
+    hard: ["Telling a 10 mm from an 11 mm socket by eye is hard: it reads the size up close, and that is untested", "The strip of tray right in front of the turret is under its chin, out of view", "0.63 g sideways before it tips, 0.9 g braking: drives gently, and slower with the arm out", "Five motors on top: the turret, the head tilt, and three in the arm", "Cables through the turning turret limit it to about 170 degrees each way", "The smoked lidar window is a test until the lidar is tried through it"]
+  },
+  vacuum: {
+    lede: "The first draw: a 250 mm round robot. Kept to compare against; it reads too much like a robot vacuum.",
+    good: ["Every part fits the bed", "Very stable: 1.1 g braking", "Simplest to build"],
+    hard: ["Looks like a robot vacuum, not a buddy", "Lidar on top at 176 mm misses low things", "Small round eyes are the only face"]
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const canvas = $("#c"), bay = canvas.parentElement;
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, 1, 5, 6000);
+cam.up.set(0, 0, 1);
+const ctl = new THREE.OrbitControls(cam, canvas);
+ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(300, 250, 700);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -400, right: 400, top: 400, bottom: -400, near: 100, far: 1600});
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35);
+fill.position.set(-400, -300, 250);
+scene.add(fill);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1000, 64), new THREE.MeshStandardMaterial({color: 0xbdb8ae, roughness: 0.95}));
+floor.position.z = -0.3;
+floor.receiveShadow = true;
+scene.add(floor);
+function dark() { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); }
+function setBg() { scene.background = new THREE.Color(getComputedStyle(bay).backgroundColor); floor.material.color.set(dark() ? 0x3a3c3f : 0xbdb8ae); }
+
+let meshes = [], key = "console", view = "iso", box = new THREE.Box3();
+const cache = {};
+function loadScript(src) { return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fail(new Error("could not load " + src)); document.head.appendChild(s); }); }
+async function getModel(k) {
+  if (cache[k]) return cache[k];
+  if (!(window.GB_MODELS || {})[k]) await loadScript("model-" + k + ".js");
+  const M = window.GB_MODELS[k];
+  const bin = Uint8Array.from(atob(M.mesh), c => c.charCodeAt(0));
+  const buf = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  M.mesh = null;
+  const list = M.parts.map(p => {
+    const pos = new Float32Array(buf, p.o, p.v * 3);
+    const nOff = p.o + p.v * 12, nLen = p.v * 3;
+    const idx = new Uint32Array(buf, nOff + nLen + ((4 - nLen % 4) % 4), p.t * 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(new Int8Array(buf, nOff, nLen), 3, true));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    const metal = /motor|ball|jack|magnet|contacts|plates|bearing/.test(p.n);
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: new THREE.Color().setRGB(...p.col).convertSRGBToLinear(), roughness: metal ? 0.4 : 0.7, metalness: metal ? 0.6 : 0.02, side: THREE.DoubleSide}));
+    mesh.castShadow = mesh.receiveShadow = p.k !== "show";
+    mesh.userData = p;
+    mesh.userData.glow = p.k === "show" && !/^(open|reach)_/.test(p.n) ? mesh.material.color.clone().multiplyScalar(0.55) : new THREE.Color(0);
+    mesh.material.emissive.copy(mesh.userData.glow);
+    return mesh;
+  });
+  return (cache[k] = {list, parts: M.parts, report: M.report});
+}
+
+function figures(R, k) {
+  const s = R.sizes, b = R.balance, l = R.lidar || {};
+  const f = [
+    [`${Math.round(s.height)} mm`, `tall; ${Math.round(s.length)} long, ${Math.round(s.width)} wide`, ""],
+    [`${(R.mass.robot_g / 1000).toFixed(2)} kg`, `estimated, ${R.mass.printed_g} g of it printed`, ""],
+    [`${Math.round(s.lidar_scan_plane)} mm`, k === "vacuum" ? "lidar scan height, on top" : `lidar scan height; ${l.blocked_deg} degrees hidden`, "hi"],
+    [`${b.max_braking_g} g`, "braking before it tips forward", "hi"],
+    [`${b.max_side_g} g`, "sideways before it tips in a turn", ""],
+    [`${Math.round(s.ground_clearance)} mm`, "under the body", ""],
+    [`${R.speed.top_m_s} m/s`, "top speed (motor ratio a guess)", ""],
+    [`${R.overlaps.length} overlaps`, (n => n === 1 ? "1 part to split for the bed" : `${n} parts to split for the bed`)(R.bed_fit.filter(x => !x.fits).length), ""]
+  ];
+  return f.map(x => `<div class="${x[2]}"><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></div>`).join("");
+}
+function fillSheet(M) {
+  const R = M.report, T = TEXT[key];
+  $("#title").textContent = R.title;
+  $("#lede").textContent = T.lede;
+  $("#figs").innerHTML = figures(R, key);
+  $("#good").innerHTML = T.good.map(t => `<li>${esc(t)}</li>`).join("");
+  $("#hard").innerHTML = T.hard.map(t => `<li>${esc(t)}</li>`).join("");
+  const label = n => (M.parts.find(p => p.n === n) || {}).l || n;
+  $("#print tbody").innerHTML = R.bed_fit.map(b => `<tr data-go="${esc(b.name)}"><td>${esc(label(b.name))}</td><td>${esc(b.material)}</td><td class="n ${b.fits ? "" : "split"}">${esc(b.size.map(v => Math.round(v)).join(" x "))}</td><td class="n">${esc(Math.round(b.grams))}</td></tr>`).join("")
+    + `<tr><td><b>Total</b></td><td></td><td></td><td class="n"><b>${esc(Math.round(R.bed_fit.reduce((a, b) => a + b.grams, 0)))}</b></td></tr>`;
+  $("#buy tbody").innerHTML = M.parts.filter(p => p.k === "buy").map(p => `<tr data-go="${esc(p.n)}"><td>${esc(p.l)}</td><td class="n">${esc(Math.round(p.w))}</td></tr>`).join("");
+  document.querySelectorAll("tr[data-go]").forEach(tr => tr.addEventListener("click", () => {
+    const m = meshes.find(x => x.userData.n === tr.dataset.go);
+    if (!m) return;
+    if (!m.visible) { $("#g-" + m.userData.g).checked = true; applyVis(); }
+    highlight(m);
+    if (innerWidth <= 900) bay.scrollIntoView({behavior: "smooth"});
+  }));
+}
+async function show(k) {
+  key = k;
+  document.querySelectorAll(".pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.key === k));
+  $("#msg").hidden = false;
+  $("#msg").textContent = "Loading the model…";
+  try {
+    const M = await getModel(k);
+    if (key !== k) return;
+    meshes.forEach(m => scene.remove(m));
+    meshes = M.list;
+    meshes.forEach(m => scene.add(m));
+    highlight(null);
+    $("#tag").innerHTML = "<b>Drag to turn, pinch or scroll to zoom</b><span>Tap a part to name it</span>";
+    fillSheet(M);
+    $("#doorchip").hidden = !M.parts.some(p => /^open_/.test(p.n));
+    $("#armchip").hidden = !M.parts.some(p => /^reach_/.test(p.n));
+    applyVis();
+    box.makeEmpty();
+    meshes.forEach(m => { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); });
+    setView(view);
+    $("#msg").hidden = true;
+  } catch (e) { $("#msg").textContent = "The model did not load: " + e.message; }
+}
+const DIRS = {iso: [1, 0.85, 0.62], front: [1, 0, 0.12], side: [0.001, -1, 0.12], top: [0.001, 0, 1], under: [0.25, -0.15, -1], dock: [-1, 0.6, 0.55]};
+function setView(v) {
+  view = v;
+  const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
+  const d = new THREE.Vector3(...DIRS[v]).normalize();
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (cam.aspect < 1 ? 1.5 / Math.max(cam.aspect, 0.5) : 1.3);
+  cam.position.copy(c).addScaledVector(d, dist);
+  ctl.target.copy(c);
+  floor.visible = v !== "under";
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+}
+function applyVis() {
+  const t = +$("#ex").value, see = $("#see").checked, open = $("#door").checked, out = $("#arm").checked;
+  for (const m of meshes) {
+    const p = m.userData;
+    const moved = /^open_/.test(p.n) ? !open : /^(chest_door|door_arm)$/.test(p.n) ? open : /^reach_/.test(p.n) ? !out : /^arm_/.test(p.n) ? out : false;
+    m.visible = $("#g-" + p.g).checked && !moved && !(see && /^(shell|top_cap|lid|bumper|dome$|head$|head_brim$|neck_|deck$|hull$|base_shell|belt$|tray$|lidar_band$|chest_door$|open_door$|base_lower$|base_upper$|turret$|tray_rim$)/.test(p.n));
+    m.position.set(p.ex[0] * t, p.ex[1] * t, p.ex[2] * t);
+  }
+}
+let lit = null, down = null;
+function highlight(mesh) {
+  if (lit) { lit.material.emissive.copy(lit.userData.glow); lit.material.emissiveIntensity = 1; }
+  lit = mesh;
+  if (!mesh) return;
+  mesh.material.emissive.set(0xd9580f);
+  mesh.material.emissiveIntensity = 0.35;
+  const p = mesh.userData;
+  const kind = p.k === "print" ? `Printed, ${p.m}, about ${Math.round(p.w)} g` : p.k === "show" ? (/^(open|reach)_/.test(p.n) ? "Where it moves to" : "Shown on the screen") : `Bought, about ${Math.round(p.w)} g`;
+  $("#tag").innerHTML = `<b>${esc(p.l)}</b><span>${esc(kind)}${p.note ? ". " + esc(p.note) : ""}</span>`;
+}
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = canvas.getBoundingClientRect();
+  mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, cam);
+  const hit = ray.intersectObjects(meshes.filter(m => m.visible))[0];
+  highlight(hit ? hit.object : null);
+});
+document.querySelectorAll(".pick button").forEach(b => b.addEventListener("click", () => show(b.dataset.key)));
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll(".row input").forEach(i => i.addEventListener("input", applyVis));
+function resize() {
+  const w = bay.clientWidth, h = bay.clientHeight;
+  renderer.setSize(w, h, false);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize);
+ro.observe(bay);
+const mo = new MutationObserver(setBg);
+mo.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setBg);
+setBg();
+resize();
+(function loop() { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); })();
+show("shop");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# CAD build output: STLs, STEP files and reports, rebuilt by the scripts in common/cad
+common/cad/out/
+__pycache__/
+*.pyc
+# colcon, if it is ever run inside the checkout instead of ~/gb_ws
+tool-rover/sim/build/
+tool-rover/sim/install/
+tool-rover/sim/log/

@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Drive the tool rover on a fixed tour of the stand-in garage (closed loop on /odom), so SLAM maps it.
+
+  rover_tour                 drive the tour
+  rover_tour --snap DIR      afterwards save DIR/map.pgm (the SLAM map) and DIR/left_eye.ppm (left camera)
+
+Legs are in the odom frame, which starts at the dock: x is straight out of the dock.
+"""
+import math
+import os
+import sys
+import time
+
+import rclpy
+from geometry_msgs.msg import Twist
+from nav_msgs.msg import OccupancyGrid, Odometry
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
+from sensor_msgs.msg import Image
+
+# (forward metres) or (turn degrees, + is left). Starts on the dock, ends near it facing back out.
+TOUR = [("go", 1.5), ("turn", 90), ("go", 0.5), ("turn", 180), ("go", 3.4), ("turn", 90), ("go", 1.3),
+        ("turn", 90), ("go", 3.0), ("turn", 90), ("go", 0.6), ("turn", -90)]
+V, W = 0.25, 0.8
+
+
+class Tour:
+    def __init__(self):
+        self.n = rclpy.create_node("rover_tour", parameter_overrides=[rclpy.parameter.Parameter("use_sim_time", value=True)])
+        self.pub = self.n.create_publisher(Twist, "/cmd_vel", 10)
+        self.pose = None
+        self.n.create_subscription(Odometry, "/odom", self.on_odom, 10)
+        self.map = None
+        self.img = None
+        self.n.create_subscription(OccupancyGrid, "/map", lambda m: setattr(self, "map", m),
+                                   QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.n.create_subscription(Image, "/camera/left/image", lambda m: setattr(self, "img", m), qos_profile_sensor_data)
+
+    def on_odom(self, m):
+        q = m.pose.pose.orientation
+        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+        self.pose = (m.pose.pose.position.x, m.pose.pose.position.y, yaw)
+
+    def spin(self, s=0.02):
+        rclpy.spin_once(self.n, timeout_sec=s)
+
+    def cmd(self, v=0.0, w=0.0):
+        t = Twist()
+        t.linear.x, t.angular.z = float(v), float(w)
+        self.pub.publish(t)
+
+    def go(self, d):
+        while self.pose is None:
+            self.spin()
+        x0, y0, yaw0 = self.pose
+        while True:
+            self.spin()
+            x, y, yaw = self.pose
+            left = d - math.hypot(x - x0, y - y0)
+            if left <= 0.005:
+                break
+            err = math.atan2(math.sin(yaw0 - yaw), math.cos(yaw0 - yaw))
+            self.cmd(min(V, 0.15 + left), 2.0 * err)
+        self.cmd()
+
+    def turn(self, deg):
+        while self.pose is None:
+            self.spin()
+        target = self.pose[2] + math.radians(deg)
+        while True:
+            self.spin()
+            err = math.atan2(math.sin(target - self.pose[2]), math.cos(target - self.pose[2]))
+            if abs(err) < 0.01:
+                break
+            self.cmd(0, math.copysign(min(W, 0.15 + abs(err)), err))
+        self.cmd()
+
+    def run(self):
+        for kind, val in TOUR:
+            self.n.get_logger().info(f"{kind} {val}")
+            getattr(self, kind)(val)
+            t0 = time.time()
+            while time.time() - t0 < 0.4:
+                self.spin()
+
+    def snap(self, d):
+        os.makedirs(d, exist_ok=True)
+        t0 = time.time()
+        while (self.map is None or self.img is None) and time.time() - t0 < 10:
+            self.spin(0.1)
+        if self.map is not None:
+            m = self.map
+            w, h = m.info.width, m.info.height
+            px = bytearray()
+            for row in range(h - 1, -1, -1):                       # PGM top row = map's far +y edge
+                for v in m.data[row * w:(row + 1) * w]:
+                    px.append(205 if v < 0 else (254 if v < 25 else 0))
+            with open(os.path.join(d, "map.pgm"), "wb") as f:
+                f.write(f"P5\n{w} {h}\n255\n".encode() + bytes(px))
+            print(f"map {w} x {h} cells at {m.info.resolution} m -> {d}/map.pgm")
+        if self.img is not None:
+            im = self.img
+            with open(os.path.join(d, "left_eye.ppm"), "wb") as f:
+                f.write(f"P6\n{im.width} {im.height}\n255\n".encode() + bytes(im.data))
+            print(f"camera {im.width} x {im.height} -> {d}/left_eye.ppm")
+
+
+def main():
+    rclpy.init()
+    t = Tour()
+    t.run()
+    if "--snap" in sys.argv:
+        t.snap(sys.argv[sys.argv.index("--snap") + 1])
+    t.cmd()
+    t.n.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()
