@@ -80,16 +80,16 @@
     </model>
     <model name="tool_chest"><static>true</static><pose>-2.3368 3.1242 0.0000 0.0000 0.0000 0.0000</pose>
       <link name="link">
-      <visual name="body_v"><pose>0.0000 0.0000 0.8763 0.0000 0.0000 0.0000</pose><geometry><box><size>1.3208 0.4572 1.4478</size></box></geometry><material><ambient>0.7 0.08 0.07 1</ambient><diffuse>0.7 0.08 0.07 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="body_c"><pose>0.0000 0.0000 0.8763 0.0000 0.0000 0.0000</pose><geometry><box><size>1.3208 0.4572 1.4478</size></box></geometry></collision>
-      <visual name="caster0_v"><pose>0.6004 0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="caster0_c"><pose>0.6004 0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry></collision>
-      <visual name="caster1_v"><pose>0.6004 -0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="caster1_c"><pose>0.6004 -0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry></collision>
-      <visual name="caster2_v"><pose>-0.6004 0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="caster2_c"><pose>-0.6004 0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry></collision>
-      <visual name="caster3_v"><pose>-0.6004 -0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="caster3_c"><pose>-0.6004 -0.1786 0.0762 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1524</length></cylinder></geometry></collision>
+      <visual name="body_v"><pose>0.0000 0.0000 0.8636 0.0000 0.0000 0.0000</pose><geometry><box><size>1.3208 0.4572 1.4732</size></box></geometry><material><ambient>0.7 0.08 0.07 1</ambient><diffuse>0.7 0.08 0.07 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="body_c"><pose>0.0000 0.0000 0.8636 0.0000 0.0000 0.0000</pose><geometry><box><size>1.3208 0.4572 1.4732</size></box></geometry></collision>
+      <visual name="caster0_v"><pose>0.6004 0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="caster0_c"><pose>0.6004 0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry></collision>
+      <visual name="caster1_v"><pose>0.6004 -0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="caster1_c"><pose>0.6004 -0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry></collision>
+      <visual name="caster2_v"><pose>-0.6004 0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="caster2_c"><pose>-0.6004 0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry></collision>
+      <visual name="caster3_v"><pose>-0.6004 -0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry><material><ambient>0.35 0.36 0.38 1</ambient><diffuse>0.35 0.36 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="caster3_c"><pose>-0.6004 -0.1786 0.0635 0.0000 0.0000 0.0000</pose><geometry><cylinder><radius>0.0350</radius><length>0.1270</length></cylinder></geometry></collision>
       </link>
     </model>
     <model name="sand_blaster"><static>true</static><pose>-1.1430 2.9718 0.0000 0.0000 0.0000 0.0000</pose>
@@ -124,12 +124,12 @@
       <collision name="post2_c"><pose>0.4472 0.4653 1.0668 0.0000 0.0000 0.0000</pose><geometry><box><size>0.0600 0.0600 2.1336</size></box></geometry></collision>
       <visual name="post3_v"><pose>1.3416 0.4653 1.0668 0.0000 0.0000 0.0000</pose><geometry><box><size>0.0600 0.0600 2.1336</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
       <collision name="post3_c"><pose>1.3416 0.4653 1.0668 0.0000 0.0000 0.0000</pose><geometry><box><size>0.0600 0.0600 2.1336</size></box></geometry></collision>
-      <visual name="shelf0_v"><pose>0.0000 -0.0300 0.2898 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="shelf0_c"><pose>0.0000 -0.0300 0.2898 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry></collision>
-      <visual name="shelf1_v"><pose>0.0000 -0.0300 0.8994 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="shelf1_c"><pose>0.0000 -0.0300 0.8994 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry></collision>
-      <visual name="shelf2_v"><pose>0.0000 -0.0300 1.5090 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
-      <collision name="shelf2_c"><pose>0.0000 -0.0300 1.5090 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry></collision>
+      <visual name="shelf0_v"><pose>0.0000 -0.0300 0.0739 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="shelf0_c"><pose>0.0000 -0.0300 0.0739 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry></collision>
+      <visual name="shelf1_v"><pose>0.0000 -0.0300 0.7470 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="shelf1_c"><pose>0.0000 -0.0300 0.7470 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry></collision>
+      <visual name="shelf2_v"><pose>0.0000 -0.0300 1.4328 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <collision name="shelf2_c"><pose>0.0000 -0.0300 1.4328 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry></collision>
       <visual name="shelf3_v"><pose>0.0000 -0.0300 2.1186 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry><material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
       <collision name="shelf3_c"><pose>0.0000 -0.0300 2.1186 0.0000 0.0000 0.0000</pose><geometry><box><size>2.7432 0.9306 0.0300</size></box></geometry></collision>
       </link>

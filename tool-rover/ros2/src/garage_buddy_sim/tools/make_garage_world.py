@@ -86,15 +86,15 @@ CARS = [
 #       stand, dolly, stool, jack and panel are drawn too, for loose things (engine stand, dolly, ...) when wanted
 ITEMS = [
     # north wall, west to east (OWNER: order, the tool chest's size and its 14 in gap, the depths off the wall)
-    dict(name="tool_chest", rect=(14, 66, 246, 264), h=63, kind="raised", z0=6, color=RED,
-         src="OWNER 52 x 18 x 63 in, 14 in off the west wall (storage behind); PHOTO casters, body 6 in up (GUESS)"),
+    dict(name="tool_chest", rect=(14, 66, 246, 264), h=63, kind="raised", z0=5, color=RED,
+         src="OWNER 52 x 18 x 63 in, 14 in off the west wall (storage behind), body about 5 in up on casters"),
     dict(name="sand_blaster", rect=(66, 108, 234, 264), h=62, kind="legs_cabinet", z0=30, color=STEEL,
          src="OWNER 30 in off the wall; 42 in wide, cabinet on legs from 30 in (GUESS)"),
     dict(name="chair", rect=(110, 150, 225, 264), h=34, kind="box", color=LEATHER,
          src="OWNER 39 in off the wall; leather club chair 40 in wide (GUESS)"),
-    dict(name="levrack_shelves", rect=(156, 264, 225, 264), h=84, kind="cantilever", levels=(12, 36, 60, 84), color=BLACK,
-         src="OWNER Levrack-style, 39 in off the wall, to the east corner (sketch); posts on the floor at the wall "
-             "every 36 in, shelves reaching out from them, lowest 12 in up (GUESS)"),
+    dict(name="levrack_shelves", rect=(156, 264, 225, 264), h=84, kind="cantilever", levels=(3.5, 30, 57, 84), color=BLACK,
+         src="OWNER Levrack-style, 39 in off the wall, to the east corner (sketch), lowest shelf 2-3 in off the "
+             "floor; posts at the wall every 36 in and the upper shelf heights a GUESS"),
     # east wall, north to south (OWNER sketch)
     dict(name="metal_shelves", rect=(240, 264, 156, 220), h=72, kind="shelves", levels=(5, 30, 54, 72), color=STEEL,
          src="OWNER sketch: under the corner of the Levrack shelves; 64 x 24 in, bottom shelf 5 in up (GUESS)"),
@@ -112,7 +112,7 @@ ITEMS = [
 ]
 
 # The rover's dock: on the south wall between the fridge and the side door (the dock is 9.4 in wide), the rover
-# facing north up the aisle east of the Alfa. A GUESS: the owner hasn't said where it goes (it needs an outlet).
+# facing north up the aisle east of the Alfa. OWNER: fine there (2026-12-14).
 DOCK_OFF = 0.205               # rover centre to its wall when docked (the dock's CAD)
 DOCK = (200, DOCK_OFF / IN, math.pi / 2)   # x in, y in, yaw
 
@@ -352,7 +352,7 @@ def plan():
             ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=it["color"], ec=it["color"], lw=3))
     pts = [DOCK[:2]] + TOUR_IN
     ax.plot([p[0] for p in pts], [p[1] for p in pts], "--", color="tab:blue", lw=1.2, label="rover_tour path")
-    ax.plot(DOCK[0], DOCK[1], "o", color="tab:blue", ms=9, label="dock (place a GUESS)")
+    ax.plot(DOCK[0], DOCK[1], "o", color="tab:blue", ms=9, label="dock")
     ax.text(SIDE / 2, -9, "south wall: garage door, fridge, side door", ha="center", fontsize=9)
     ax.text(SIDE / 2, SIDE + 4, "north wall (maroon)", ha="center", fontsize=9)
     ax.text(-6, SIDE / 2, "west wall", rotation=90, va="center", ha="right", fontsize=9)
