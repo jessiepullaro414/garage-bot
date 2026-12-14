@@ -32,7 +32,7 @@ way it prints, so drop them straight into Bambu Studio. No supports.
 
 | Print | Material | Size, mm | About | How |
 |---|---|---|---|---|
-| `coupon_grid`, `coupon_post`, `coupon_column` | ASA | small | 10 g | **Print first.** Press an insert into each of the 3.9 / 4.0 / 4.1 mm holes (1, 2, 3 nubs) and pick the one that holds without cracking; screw an M3 x 25 through the post into the column |
+| `coupon_grid`, `coupon_post`, `coupon_column` | ASA | small | 10 g | Optional: 3.9 / 4.0 / 4.1 mm insert holes (1, 2, 3 nubs) and the corner post joint (M3 x 25 through the post into the column) |
 | `shell_bottom` | ASA | 240 x 170 x 80 | 137 g | Upside down as written. Dark filament for the first 5 mm (the band), then cream |
 | `shell_top` | ASA | 240 x 170 x 45 | 52 g | Upside down as written. Cream for the first 22 mm, then dark (the band and its posts) |
 | `tray_lid` | ASA | 240 x 170 x 21 | 127 g | As it sits. Dark for the 3 mm floor, then orange for the rim |
@@ -41,9 +41,11 @@ way it prints, so drop them straight into Bambu Studio. No supports.
 
 Everything is ASA (the owner's choice). Keep the X1C's door and lid closed and the bed at the ASA preset, so the
 long parts don't warp. The colour changes are filament changes at a layer height (AMS, or a pause in Bambu Studio). If the 4.0 mm hole is wrong,
-change `INSERT_D` in the script and rebuild.
+change `INSERT_D` in the script and rebuild (not expected: it is the scanner's hole).
 
-Hardware: M3 heat-set inserts about 5.7 mm long (14, plus one for every grid place used); 4 x M3 x 50 socket head
+Hardware: the owner's M3 heat-set inserts, 5 mm across, **6 mm long** everywhere (14, plus one for every grid
+place used). The 4.0 mm holes are the scanner's, where these inserts worked well in ASA. Press them in at about
+240 C; 4 x M3 x 50 socket head
 through the corner posts; 4 x M3 x 8 countersunk for the lid; 6 x M3 x 8 countersunk up through the sled; 4 x M3 x 10
 for the casters; two 3/4 in steel balls.
 

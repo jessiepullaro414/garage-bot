@@ -22,8 +22,9 @@ Prints, all ASA (the owner's choice, 2026-12-14), in the orientation each STL is
 Joints: four M3 x 50 through the corner posts into inserts in the bottom shell; four M3 x 8 countersunk through the
 lid; six M3 x 8 countersunk up through the sled into the floor bosses; two M3 x 10 per caster.
 
-The insert hole (4.0 mm) is a GUESS for the common M3 x 5.7 mm inserts: print the coupon first (coupon_grid,
-coupon_post, coupon_column) and change INSERT_D if the inserts go in loose or crack the plastic.
+Inserts: the owner's M3 inserts, 5 mm across, 4, 6 and 8 mm long; the 6 mm ones go everywhere here. The 4.0 mm hole
+is the one in the owner's scanner (Project/Scan, scanner.scad ins_d), where these inserts worked well in ASA. The
+coupon (coupon_grid, coupon_post, coupon_column) is optional now.
 
 Frame: X forward, Y left, Z up, mm, origin on the floor under the axle (the same as the concept and the sim).
 
@@ -57,7 +58,7 @@ MOTOR_RPM = 280.0                            # GUESS, as in the concept
 ix, iy = LX / 2 - W, LY / 2 - W              # inside half-sizes: 117.6, 82.6
 
 # --- the new parts of the design ------------------------------------------------------------------------------
-INSERT_D, INSERT_DEPTH = 4.0, 7.0            # GUESS for M3 x 5.7 heat-set inserts: the coupon checks it
+INSERT_D, INSERT_DEPTH = 4.0, 7.0            # OWNER: worked with their 5 mm M3 inserts in the scanner; 6 mm inserts
 M3_CLEAR = 3.4
 FLOOR_T, DOT_R, DOT_H, PITCH = 3.0, 4.0, 4.0, 20.0   # sled plate, grid dots (modules sit on them), grid pitch
 FIT = 0.3                                    # sled to wall gap, each side
