@@ -21,8 +21,8 @@ In the console and the droid the lidar sits low inside the body and looks out th
 round, so it sees shins, jack stands and floor jacks instead of skimming over them. The rover carries it on
 the front of its deck.
 
-Run:  python mech/build_concepts.py [tread shop console droid rover] [--step] [--no-clash]
-Writes mech/out/<key>/ (STLs, report.json, optional STEP) and mech/viewer/model-<key>.js
+Run:  python common/cad/build_concepts.py [tread shop console droid rover] [--step] [--no-clash]
+Writes common/cad/out/<key>/ (STLs, report.json, optional STEP) and common/cad/viewer/model-<key>.js
 """
 import os
 import sys

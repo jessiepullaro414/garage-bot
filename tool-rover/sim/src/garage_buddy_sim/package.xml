@@ -3,7 +3,7 @@
   <name>garage_buddy_sim</name>
   <version>0.1.0</version>
   <description>Garage buddy tool rover in Gazebo Harmonic and RViz, built from the CadQuery model</description>
-  <maintainer email="noreply@example.com">garage-buddy</maintainer>
+  <maintainer email="noreply@example.com">garage-bot</maintainer>
   <license>Proprietary</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

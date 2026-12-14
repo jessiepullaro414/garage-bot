@@ -16,12 +16,12 @@ until the board is in hand (NVIDIA's pages give no hole positions).
 
 Frame: X forward, Y to the robot's left, Z up, millimetres. Origin on the floor under the robot's centre.
 
-Run:  python mech/build_body.py          (--no-step skips the STEP file, --no-clash skips the overlap check)
+Run:  python common/cad/build_body.py         (--no-step skips the STEP file, --no-clash skips the overlap check)
 Writes:
-  mech/out/garage_buddy.step   whole assembly, robot docked
-  mech/out/stl/*.stl           one file per printed part, in the position it is modelled (lay flat in Bambu Studio)
-  mech/out/report.json         bed fit, overlaps, clearances, mass, balance, tip limits
-  mech/viewer/model-vacuum.js  mesh for mech/viewer/index.html
+  common/cad/out/garage_buddy.step   whole assembly, robot docked
+  common/cad/out/stl/*.stl           one file per printed part, in the position it is modelled (lay flat in Bambu Studio)
+  common/cad/out/report.json         bed fit, overlaps, clearances, mass, balance, tip limits
+  common/cad/viewer/model-vacuum.js  mesh for common/cad/viewer/index.html
 """
 import base64
 import gzip

@@ -1,6 +1,6 @@
 # Garage buddy in ROS 2
 
-Started 2026-12-12. The **tool rover** (mech/build_concepts.py key `rover`) as a simulated robot: ROS 2 Jazzy +
+Started 2026-12-12. The **tool rover** (common/cad/build_concepts.py key `rover`) as a simulated robot: ROS 2 Jazzy +
 Gazebo Harmonic, in a WSL distro of its own (`ros2-jazzy`, Ubuntu 24.04, user `ros`, stored in
 `C:\Users\root\WSL\ros2-jazzy`). The MoE engine's `Ubuntu-24.04` is untouched.
 
@@ -58,7 +58,7 @@ python ros2\src\garage_buddy_sim\tools\export_rover.py
 Build (from Windows):
 
 ```powershell
-wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-buddy/ros2/build.sh
+wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-bot/tool-rover/sim/build.sh
 ```
 
 Then in a `wsl -d ros2-jazzy` shell:
@@ -70,7 +70,7 @@ ros2 run garage_buddy_sim rover_pose demo                  # third shell: head a
 ros2 run garage_buddy_sim rover_tour                       # or let it drive itself round and map
 ```
 
-Or start it from Windows with `wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-buddy/ros2/run_sim.sh`
+Or start it from Windows with `wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-bot/tool-rover/sim/run_sim.sh`
 (any `name:=value` after it goes to the launch file).
 
 Known: RViz logs one shader error (`indexed_8bit_image.vert`) under WSLg; harmless, the map still draws (seen on screen 2026-12-13).
