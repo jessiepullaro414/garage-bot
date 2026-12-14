@@ -202,6 +202,16 @@
       <max_linear_acceleration>1.5</max_linear_acceleration>
       <min_linear_acceleration>-3.0</min_linear_acceleration>
     </plugin>
+    <!-- SIM ONLY: the rover's true pose in the world, on /ground_truth, so rover_tour can drive exact aisles.
+         Nothing on the real robot has this; SLAM and /odom never see it. Its TF goes to a topic nobody bridges. -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_topic>/ground_truth</odom_topic>
+      <tf_topic>/ground_truth_tf</tf_topic>
+      <dimensions>2</dimensions>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
     <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
       <topic>/joint_states</topic>
     </plugin>

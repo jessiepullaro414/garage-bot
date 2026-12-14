@@ -14,11 +14,12 @@ Gazebo Harmonic, in a WSL distro of its own (`ros2-jazzy`, Ubuntu 24.04, user `r
 | `urdf/rover_generated.xacro` | joint places, masses, centres of mass, inertias, visuals from the CAD | `tools/export_rover.py` |
 | `config/arm_poses.yaml` | the CAD's arm poses (folded, holding out, tray back/middle/front, show the eyes, hand out low) | `tools/export_rover.py` |
 | `models/rover_dock/` | the dock as a static Gazebo model | `tools/export_rover.py` |
-| `worlds/garage.sdf` | a stand-in two-bay garage (NOT the real one: typical sizes until measured) | `tools/make_garage_world.py` |
+| `worlds/garage.sdf` | the owner's garage, 22 x 22 ft, both cars and what stands round the walls (see below) | `tools/make_garage_world.py` |
+| `worlds/garage_home.json`, `worlds/garage_tour.json` | the rover's dock pose and the tour's aisle waypoints, for the launch file and `rover_tour` | `tools/make_garage_world.py` |
 | `urdf/tool_rover.urdf.xacro` | joints, collision shapes, lidar, two eye cameras, Gazebo plugins | by hand |
 | `launch/sim.launch.py` | Gazebo + spawn on the dock + robot_state_publisher + bridge + RViz (+ SLAM) | by hand |
 | `scripts/rover_pose` | arm poses, head tilt, turret turn, a demo routine | by hand |
-| `scripts/rover_tour` | drives a fixed 12 m tour on /odom so SLAM maps the garage; `--snap DIR` saves the map and a left-eye frame | by hand |
+| `scripts/rover_tour` | drives the aisles of the garage on the sim's true pose so SLAM maps it; `--snap DIR` saves the map and a left-eye frame | by hand |
 
 After changing the CAD, rerun the exporter (Windows Python with CadQuery), then rebuild:
 
@@ -43,7 +44,7 @@ python ros2\src\garage_buddy_sim\tools\export_rover.py
 - base_link is the root (on the floor under the axle); there is no base_footprint, because Gazebo's converter drops
   surface settings on merged links (the casters lost their zero friction).
 
-## First run, 2026-12-12
+## First run, 2026-12-12 (in the old stand-in garage)
 
 - Lidar: the four band posts show as 5 rays each at +-34 and +-145 degrees (CAD: 3.8 degrees each), and on the dock the
   tag tower fills 157-180 degrees at 0.13 m. Both are inside SLAM's 0.16 m cut.
@@ -52,6 +53,41 @@ python ros2\src\garage_buddy_sim\tools\export_rover.py
 - The stand-in car shows to the lidar as four tyres only; its sill (250 mm) is above the scan plane but below the
   rover's 384 mm head, so the lidar alone would let the rover drive into it. Same for the bench shelf and the tool
   chest body. The cliff ToF sensors look down, not forward: the rover needs a forward depth sensor or the stereo eyes.
+
+## The garage (2026-12-14)
+
+The world is the owner's garage, from their measurements, four corner photos and their layout sketch (not to scale).
+`tools/make_garage_world.py` holds the layout as a table in inches, each item marked OWNER (measured or drawn by the
+owner) or GUESS, and draws a plan of it (`docs/garage_plan.png`). Change a number there and rerun it; it checks the
+tour against the layout and the layout against itself.
+
+- 22 x 22 ft. North wall: tool chest (14 in off the west wall), sand blaster, leather chair, Levrack-style shelves to
+  the east corner. East wall: metal shelves, the blue table, the engine hoist by the shelves. South wall: the garage
+  door behind the Mustang, the fridge behind the Alfa, the side door by the east corner.
+- The 1966 Mustang (16 x 6 ft, 10 in under it) and the Alfa GTV (12 x 5 ft, 13 in under it), both nose north.
+- GUESSES to check: where exactly the cars stand (read off the sketch), the blaster's and chair's widths, the
+  Levrack shelves' lowest shelf (12 in) and post spacing, the tool chest's caster height, the doors' widths.
+- The dock is a GUESS too: on the south wall between the fridge and the side door, facing north up the aisle east of
+  the Alfa. It needs an outlet.
+
+`rover_tour` drives the aisles (between the cars, west of the Mustang, east of the Alfa up to the hoist) steering on
+`/ground_truth`, the sim's true pose, which only the sim has; SLAM still works from `/odom` and `/scan` alone. Wheel
+odometry drifted 0.02 m and 0.5 degrees over the tour. `tools/map_overlay.py DIR` draws the map over the plan.
+
+What the lidar found, scanning at 116 mm (`docs/garage_map_2026-12-14.png`):
+- **The cars are four tyres each.** Everything between the tyres maps as free floor, but the rover's head is 384 mm
+  up and the Mustang's body 254 mm, the Alfa's 330 mm. A planner on this map would drive the rover under a car and
+  into its sill.
+- **The Levrack shelves are a row of posts at the wall**: the shelves reaching 39 in out are above the scan. If the
+  lowest shelf is under about 15 in, the rover can drive in and hit its head.
+- **The table, the metal shelves, the sand blaster and the tool chest are only their legs, posts or casters.**
+- **The hoist is only its mast**: its legs (about 3 in) are under the scan and the rover's 25 mm ground clearance
+  can't climb them.
+- The chair, the fridge and the walls map solid.
+
+So the lidar alone is not enough in this garage. Next: put the parked cars and the shelves in as keep-out areas
+(Nav2 keepout filter), and add a forward-looking depth source (the stereo eyes or a small depth camera) as a 3D
+obstacle layer.
 
 ## Run it
 
@@ -67,7 +103,7 @@ Then in a `wsl -d ros2-jazzy` shell:
 ros2 launch garage_buddy_sim sim.launch.py slam:=true     # Gazebo + RViz, maps as you drive
 ros2 run teleop_twist_keyboard teleop_twist_keyboard       # second shell: drive with i j k l
 ros2 run garage_buddy_sim rover_pose demo                  # third shell: head and arm routine
-ros2 run garage_buddy_sim rover_tour                       # or let it drive itself round and map
+ros2 run garage_buddy_sim rover_tour                       # or let it drive the aisles itself and map
 ```
 
 Or start it from Windows with `wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-bot/tool-rover/ros2/run_sim.sh`

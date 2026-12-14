@@ -1,4 +1,4 @@
-"""Tool rover in the stand-in garage: Gazebo Harmonic + robot_state_publisher + bridge + RViz (+ SLAM).
+"""Tool rover in the owner's garage: Gazebo Harmonic + robot_state_publisher + bridge + RViz (+ SLAM).
 
   ros2 launch garage_buddy_sim sim.launch.py                  # sim, RViz
   ros2 launch garage_buddy_sim sim.launch.py slam:=true       # and build a map while you drive
@@ -7,6 +7,7 @@
 Drive:  ros2 run teleop_twist_keyboard teleop_twist_keyboard
 Arm:    ros2 run garage_buddy_sim rover_pose tray_middle      (or: look, turn)
 """
+import json
 import os
 
 from ament_index_python.packages import get_package_share_directory
@@ -18,12 +19,14 @@ from launch.substitutions import Command, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
-# the rover's home pose on its dock (tools/make_garage_world.py: DOCK)
-HOME = dict(x="0.9", y="2.795", Y="-1.5708")
 
 
 def generate_launch_description():
     pkg = get_package_share_directory("garage_buddy_sim")
+    # the rover's home pose on its dock, written by tools/make_garage_world.py with the world
+    with open(os.path.join(pkg, "worlds", "garage_home.json")) as f:
+        h = json.load(f)
+    HOME = dict(x=str(h["x"]), y=str(h["y"]), Y=str(h["yaw"]))
     world = LaunchConfiguration("world")
     cameras = LaunchConfiguration("cameras")
     gui = LaunchConfiguration("gui")

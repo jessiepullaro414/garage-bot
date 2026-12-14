@@ -1,44 +1,60 @@
 #!/usr/bin/env python3
-"""Drive the tool rover on a fixed tour of the stand-in garage (closed loop on /odom), so SLAM maps it.
+"""Drive the tool rover round the owner's garage through its aisles, so SLAM maps it.
 
   rover_tour                 drive the tour
-  rover_tour --snap DIR      afterwards save DIR/map.pgm (the SLAM map) and DIR/left_eye.ppm (left camera)
+  rover_tour --snap DIR      afterwards save DIR/map.pgm + map.yaml (the SLAM map) and DIR/left_eye.ppm (left camera)
 
-Legs are in the odom frame, which starts at the dock: x is straight out of the dock.
+The waypoints are world-frame points from worlds/garage_tour.json (tools/make_garage_world.py writes them with the
+world). It steers on /ground_truth, the sim's true pose (SIM ONLY), because the aisles are 0.6-0.8 m wide and wheel
+odometry drifts several centimetres a metre. SLAM still gets only /odom and /scan. At the end it prints how far /odom
+drifted from the truth over the tour.
 """
+import json
 import math
 import os
 import sys
 import time
 
 import rclpy
+from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import OccupancyGrid, Odometry
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import Image
 
-# (forward metres) or (turn degrees, + is left). Starts on the dock, ends near it facing back out.
-TOUR = [("go", 1.5), ("turn", 90), ("go", 0.5), ("turn", 180), ("go", 3.4), ("turn", 90), ("go", 1.3),
-        ("turn", 90), ("go", 3.0), ("turn", 90), ("go", 0.6), ("turn", -90)]
 V, W = 0.25, 0.8
+SHARE = get_package_share_directory("garage_buddy_sim")
+
+
+def yaw_of(m):
+    q = m.pose.pose.orientation
+    return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+
+
+def wrap(a):
+    return math.atan2(math.sin(a), math.cos(a))
 
 
 class Tour:
     def __init__(self):
         self.n = rclpy.create_node("rover_tour", parameter_overrides=[rclpy.parameter.Parameter("use_sim_time", value=True)])
         self.pub = self.n.create_publisher(Twist, "/cmd_vel", 10)
-        self.pose = None
-        self.n.create_subscription(Odometry, "/odom", self.on_odom, 10)
+        self.pose = None                                    # true pose, world frame
+        self.odom = None                                    # wheel odometry, odom frame (starts at the dock)
+        self.n.create_subscription(Odometry, "/ground_truth", self.on_truth, 10)
+        self.n.create_subscription(Odometry, "/odom", lambda m: setattr(self, "odom", (m.pose.pose.position.x, m.pose.pose.position.y, yaw_of(m))), 10)
         self.map = None
         self.img = None
         self.n.create_subscription(OccupancyGrid, "/map", lambda m: setattr(self, "map", m),
                                    QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.n.create_subscription(Image, "/camera/left/image", lambda m: setattr(self, "img", m), qos_profile_sensor_data)
+        with open(os.path.join(SHARE, "worlds", "garage_tour.json")) as f:
+            self.waypoints = json.load(f)["waypoints"]
+        with open(os.path.join(SHARE, "worlds", "garage_home.json")) as f:
+            self.home = json.load(f)
 
-    def on_odom(self, m):
-        q = m.pose.pose.orientation
-        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
-        self.pose = (m.pose.pose.position.x, m.pose.pose.position.y, yaw)
+    def on_truth(self, m):
+        self.pose = (m.pose.pose.position.x, m.pose.pose.position.y, yaw_of(m))
 
     def spin(self, s=0.02):
         rclpy.spin_once(self.n, timeout_sec=s)
@@ -48,39 +64,57 @@ class Tour:
         t.linear.x, t.angular.z = float(v), float(w)
         self.pub.publish(t)
 
-    def go(self, d):
+    def wait_pose(self):
+        t0 = time.time()
         while self.pose is None:
-            self.spin()
-        x0, y0, yaw0 = self.pose
-        while True:
-            self.spin()
-            x, y, yaw = self.pose
-            left = d - math.hypot(x - x0, y - y0)
-            if left <= 0.005:
-                break
-            err = math.atan2(math.sin(yaw0 - yaw), math.cos(yaw0 - yaw))
-            self.cmd(min(V, 0.15 + left), 2.0 * err)
-        self.cmd()
+            self.spin(0.1)
+            if time.time() - t0 > 10:
+                sys.exit("no /ground_truth: is the sim running with the bridge?")
 
-    def turn(self, deg):
-        while self.pose is None:
-            self.spin()
-        target = self.pose[2] + math.radians(deg)
+    def face(self, target):
         while True:
             self.spin()
-            err = math.atan2(math.sin(target - self.pose[2]), math.cos(target - self.pose[2]))
+            err = wrap(target - self.pose[2])
             if abs(err) < 0.01:
                 break
             self.cmd(0, math.copysign(min(W, 0.15 + abs(err)), err))
         self.cmd()
 
+    def goto(self, gx, gy):
+        x, y, _ = self.pose
+        self.face(math.atan2(gy - y, gx - x))
+        while True:
+            self.spin()
+            x, y, yaw = self.pose
+            left = math.hypot(gx - x, gy - y)
+            if left <= 0.02:
+                break
+            err = wrap(math.atan2(gy - y, gx - x) - yaw) if left > 0.08 else 0.0
+            self.cmd(min(V, 0.08 + left), 2.0 * err)
+        self.cmd()
+
     def run(self):
-        for kind, val in TOUR:
-            self.n.get_logger().info(f"{kind} {val}")
-            getattr(self, kind)(val)
+        self.wait_pose()
+        for k, (gx, gy) in enumerate(self.waypoints):
+            self.n.get_logger().info(f"waypoint {k + 1}/{len(self.waypoints)}: x {gx:.2f} y {gy:.2f}")
+            self.goto(gx, gy)
             t0 = time.time()
-            while time.time() - t0 < 0.4:
+            while time.time() - t0 < 0.3:
                 self.spin()
+        self.face(self.home["yaw"])
+        self.drift()
+
+    def drift(self):
+        """Where /odom thinks it is, put in the world frame, against the truth."""
+        if self.odom is None:
+            return
+        hx, hy, hyaw = self.home["x"], self.home["y"], self.home["yaw"]
+        ox, oy, oyaw = self.odom
+        wx = hx + ox * math.cos(hyaw) - oy * math.sin(hyaw)
+        wy = hy + ox * math.sin(hyaw) + oy * math.cos(hyaw)
+        tx, ty, tyaw = self.pose
+        print(f"odometry drift over the tour: {math.hypot(wx - tx, wy - ty):.2f} m, "
+              f"{math.degrees(abs(wrap(oyaw + hyaw - tyaw))):.1f} degrees")
 
     def snap(self, d):
         os.makedirs(d, exist_ok=True)
@@ -96,7 +130,12 @@ class Tour:
                     px.append(205 if v < 0 else (254 if v < 25 else 0))
             with open(os.path.join(d, "map.pgm"), "wb") as f:
                 f.write(f"P5\n{w} {h}\n255\n".encode() + bytes(px))
-            print(f"map {w} x {h} cells at {m.info.resolution} m -> {d}/map.pgm")
+            o = m.info.origin.position
+            with open(os.path.join(d, "map.yaml"), "w") as f:          # map_server style, plus where the map frame is
+                f.write(f"image: map.pgm\nresolution: {m.info.resolution}\norigin: [{o.x}, {o.y}, 0.0]\n"
+                        f"negate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.25\n"
+                        f"# the map frame is the rover's start pose on its dock, in the world: {json.dumps(self.home)}\n")
+            print(f"map {w} x {h} cells at {m.info.resolution} m -> {d}/map.pgm, map.yaml")
         if self.img is not None:
             im = self.img
             with open(os.path.join(d, "left_eye.ppm"), "wb") as f:
