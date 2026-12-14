@@ -12,13 +12,24 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
+
+
+def wsl_gpu():
+    """Under WSL, draw with the GPU. Left alone, Mesa falls back to llvmpipe (the CPU): on 2026-12-14 Gazebo, its two
+    eye cameras and RViz then filled all 8 cores, the sim ran at 0.6x real time and RViz froze. With the D3D12 driver on
+    the NVIDIA card: real time, cameras at their 15 Hz, Gazebo at 80% of one core. Without a name Mesa picks the
+    Intel iGPU. Nothing changes off WSL (no /dev/dxg) or if GALLIUM_DRIVER is already set."""
+    if not os.path.exists("/dev/dxg") or "GALLIUM_DRIVER" in os.environ:
+        return []
+    return [SetEnvironmentVariable("GALLIUM_DRIVER", "d3d12"),
+            SetEnvironmentVariable("MESA_D3D12_DEFAULT_ADAPTER_NAME", os.environ.get("MESA_D3D12_DEFAULT_ADAPTER_NAME", "NVIDIA"))]
 
 
 def generate_launch_description():
@@ -63,7 +74,7 @@ def generate_launch_description():
         condition=IfCondition(slam),
         launch_arguments={"slam_params_file": os.path.join(pkg, "config", "slam.yaml"), "use_sim_time": "true"}.items())
 
-    return LaunchDescription([
+    return LaunchDescription(wsl_gpu() + [
         DeclareLaunchArgument("world", default_value=os.path.join(pkg, "worlds", "garage.sdf")),
         DeclareLaunchArgument("cameras", default_value="true"),
         DeclareLaunchArgument("gui", default_value="true"),

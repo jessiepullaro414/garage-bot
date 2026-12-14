@@ -114,4 +114,8 @@ ros2 run garage_buddy_sim rover_tour                       # or let it drive the
 Or start it from Windows with `wsl -d ros2-jazzy -- bash /mnt/c/Users/root/Project/garage-bot/tool-rover/ros2/run_sim.sh`
 (any `name:=value` after it goes to the launch file).
 
+Graphics: under WSL the launch file sets `GALLIUM_DRIVER=d3d12` and `MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA`, so
+Gazebo and RViz draw on the RTX card. Without it Mesa drew on the CPU (llvmpipe): 8 cores full, the sim at 0.6x real
+time, RViz frozen (2026-12-14). Unnamed, D3D12 picks the Intel iGPU. Set either variable yourself to override.
+
 Known: RViz logs one shader error (`indexed_8bit_image.vert`) under WSLg; harmless, the map still draws (seen on screen 2026-12-13).
