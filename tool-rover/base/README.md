@@ -33,14 +33,24 @@ way it prints, so drop them straight into Bambu Studio. No supports.
 | Print | Material | Size, mm | About | How |
 |---|---|---|---|---|
 | `coupon_grid`, `coupon_post`, `coupon_column` | ASA | small | 10 g | Optional: 3.9 / 4.0 / 4.1 mm insert holes (1, 2, 3 nubs) and the corner post joint (M3 x 25 through the post into the column) |
-| `shell_bottom` | ASA | 240 x 170 x 80 | 137 g | Upside down as written. Dark filament for the first 5 mm (the band), then cream |
-| `shell_top` | ASA | 240 x 170 x 45 | 52 g | Upside down as written. Cream for the first 22 mm, then dark (the band and its posts) |
+| `shell_bottom` | ASA | 254 x 192 x 80 with pads | 144 g | Upside down as written, **brim off** (the anchor pads replace it). Dark filament for the first 5 mm (the band), then cream |
+| `shell_top` | ASA | 254 x 192 x 45 with pads | 59 g | Upside down as written, **brim off**. Cream for the first 22 mm, then dark (the band and its posts) |
 | `tray_lid` | ASA | 240 x 170 x 21 | 127 g | As it sits. Dark for the 3 mm floor, then orange for the rim |
 | `sled` | ASA | 235 x 165 x 7 | 98 g | Flat, with a brim: the biggest flat print, the one most likely to lift at the corners |
 | `caster_front`, `caster_rear` | ASA | 52 x 28 x 19 | 8 g each | Flange down; the steel ball snaps in |
 
 Everything is ASA (the owner's choice). Keep the X1C's door and lid closed and the bed at the ASA preset, so the
-long parts don't warp. The colour changes are filament changes at a layer height (AMS, or a pause in Bambu Studio). If the 4.0 mm hole is wrong,
+long parts don't warp.
+
+**Anchor pads on both shells (2026-12-14).** The shells stand on their 2.4 mm wall rim: only about 2,100 mm2 of
+plate contact under a 240 mm ring, and the first `shell_bottom` came off the plate whole. The print files now carry
+twelve thin discs (0.6 mm, "mouse ears") fused to the rim: four corners, three on each long wall, one on each end.
+That is about 7,400 mm2 of contact, 3.6 times as much, and the part still fits the 256 mm bed (254 mm long), which
+is why the slicer brim must be off. After the print, bend each pad up and off and clean the edge with a deburring
+tool or a knife. The pads are only in the print files, not in the model or the viewer. Heat-soak the closed printer
+10-15 minutes with the bed hot before starting, and use glue stick if a shell still lets go.
+
+The colour changes are filament changes at a layer height (AMS, or a pause in Bambu Studio). If the 4.0 mm hole is wrong,
 change `INSERT_D` in the script and rebuild (not expected: it is the scanner's hole).
 
 Hardware: the owner's M3 heat-set inserts, 5 mm across, **6 mm long** everywhere (14, plus one for every grid

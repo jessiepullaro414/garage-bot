@@ -15,6 +15,7 @@ Prints, all ASA (the owner's choice, 2026-12-14), in the orientation each STL is
 
   shell_bottom   z 25-105, printed upside down. Cream, dark for the first 5 mm on the bed (the lidar band's bottom)
   shell_top      z 105-150, printed upside down: cream for 22 mm, then dark (the band and its four corner posts)
+                 Both shells carry snap-off anchor pads in their print files (see PAD_T); slicer brim off.
   tray_lid       the tool tray and its rim, printed as it sits: dark 3 mm floor, then orange rim
   sled           floor plate with the module grid; the biggest flat print, so use a brim against warping
   caster_front, caster_rear   ball caster cups under the sled (the first two modules)
@@ -68,6 +69,12 @@ COL_Z0 = 45.0                                # where the corner columns stop in 
 TOF = ((104.0, 66.0), (104.0, -66.0), (-110.0, 36.0))   # cliff sensor windows (rear one moved off the caster)
 CASTERS = ((100.0, 0.0), (-100.0, 1.5))      # x, lift: the rear one rides 1.5 mm high as a tip stop
 LID_SCREWS = [(sx * 60.0, sy * (iy - 5.5)) for sx in (1, -1) for sy in (1, -1)]
+# Anchor pads ("mouse ears"), print files only: the shells stand on a 2.4 mm wall rim, about 2,100 mm2 of plate
+# contact for a 240 mm ring, and the first shell_bottom came off the plate whole (2026-12-14). Thin discs fused to
+# the rim on the plate side; bend them off after the print and deburr the edge.
+PAD_T = 0.6                                  # three 0.2 mm layers
+PAD_CORNER_R, PAD_WALL_R = 15.0, 12.0
+PAD_X_MAX = 127.0                            # keeps the print inside the X1C's 256 mm bed
 
 
 def caster_cup(x, floor_under, lift=0.0, ball_r=SMALL_BALL_R):
@@ -97,6 +104,26 @@ def wall_boss(d, z0, z1, depth=11.0, half=6.0, gusset_up=0.0):
     pts = [(d - depth, z0), (d + 0.5, z0), (d + 0.5, z1 + gusset_up), (d - depth, z1)] if gusset_up else \
           [(d - depth, z0), (d + 0.5, z0), (d + 0.5, z1), (d - depth, z1)]
     return cq.Workplane("YZ").workplane(offset=-half).polyline(pts).close().extrude(2 * half)
+
+
+def anchor_pads(z_face, holes):
+    """Pads on the shell face at z_face (the face that goes on the plate), PAD_T into the part. Discs centred on
+    the wall's middle line: four corners, three on each long wall, one on each end, clipped to the bed. holes:
+    (x, y, r) to keep open through the pads."""
+    zc = z_face - PAD_T if z_face > Z0 + 1 else z_face
+    mid = R - W / 2                              # corner arc of the wall's middle line
+    c45 = math.cos(math.radians(45))
+    spots = [(sx * (LX / 2 - R + mid * c45), sy * (LY / 2 - R + mid * c45), PAD_CORNER_R) for sx in (1, -1) for sy in (1, -1)]
+    spots += [(x, sy * (LY / 2 - W / 2), PAD_WALL_R) for x in (-45.0, 0.0, 45.0) for sy in (1, -1)]
+    spots += [(sx * (LX / 2 - W / 2), 0.0, PAD_WALL_R) for sx in (1, -1)]
+    pads = None
+    for x, y, r in spots:
+        d = cyl_z(r, zc, zc + PAD_T, x, y)
+        pads = d if pads is None else pads.union(d)
+    pads = pads.intersect(box(-PAD_X_MAX, PAD_X_MAX, -LY, LY, zc - 1, zc + PAD_T + 1))
+    for x, y, r in holes:
+        pads = pads.cut(cyl_z(r, zc - 1, zc + PAD_T + 1, x, y))
+    return pads
 
 
 def placed(shape, deg, dx=0.0):
@@ -156,6 +183,7 @@ def build():
     m.add("shell_bottom", "Shell, bottom: walls, speaker grille, switch, jack, axle slots", "body", sb, CREAM, "print", "ASA",
           note="Print upside down. Dark for the first 5 mm (the band), then cream. Six inserts from below, four in the column tops.", ex=(0, 0, 40))
     m.parts[-1]["flip"] = True
+    m.parts[-1]["pads"] = anchor_pads(SLOT0, [(x, y, INSERT_D / 2) for x, y in posts])
 
     # --- top shell, z 105-150: the band's four corner posts carry it --------------------------------------------
     st = rtube(LX, LY, R, W, SLOT1, ZD)
@@ -169,6 +197,7 @@ def build():
     m.add("shell_top", "Shell, top: the lidar band's corner posts and the top of the walls", "body", st, CHAR, "print", "ASA",
           note="Print upside down: cream for 22 mm, then dark. M3 x 50 through each post; inserts for the lid from the top.", ex=(0, 0, 90))
     m.parts[-1]["flip"] = True
+    m.parts[-1]["pads"] = anchor_pads(ZD, [(x, y, 3.0) for x, y in posts] + [(x, y, INSERT_D / 2) for x, y in LID_SCREWS])
 
     m.add("lidar_window", "Lidar window: open for now (smoked strip only after a lidar test)", "sensors",
           rtube(LX - 2 * W - 1, LY - 2 * W - 1, R - W - 0.5, 0.6, SLOT0 + 0.5, SLOT1 - 0.5), (0.07, 0.07, 0.09), "show",
@@ -248,6 +277,8 @@ def export_print(parts):
         if d["kind"] != "print":
             continue
         s = cq.Shape.cast(d["shape"])
+        if d.get("pads") is not None:
+            s = s.fuse(d["pads"].val()).clean()
         if d.get("flip"):
             s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
         bb = s.BoundingBox()
