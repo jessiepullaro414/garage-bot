@@ -11,13 +11,13 @@ small reprint:
   with everything on it, because the axle holes in the walls are slots open at the bottom. Cables between the sled
   and the body (speaker, switch, jack, charge plates, lid buttons, turret) meet at plugs.
 
-Prints (all ASA except the sled and modules, PETG), in the orientation each STL is written in, no supports:
+Prints, all ASA (the owner's choice, 2026-12-14), in the orientation each STL is written in, no supports:
 
   shell_bottom   z 25-105, printed upside down. Cream, dark for the first 5 mm on the bed (the lidar band's bottom)
   shell_top      z 105-150, printed upside down: cream for 22 mm, then dark (the band and its four corner posts)
   tray_lid       the tool tray and its rim, printed as it sits: dark 3 mm floor, then orange rim
-  sled           floor plate with the module grid, PETG
-  caster_front, caster_rear   ball caster cups under the sled, PETG (the first two modules)
+  sled           floor plate with the module grid; the biggest flat print, so use a brim against warping
+  caster_front, caster_rear   ball caster cups under the sled (the first two modules)
 
 Joints: four M3 x 50 through the corner posts into inserts in the bottom shell; four M3 x 8 countersunk through the
 lid; six M3 x 8 countersunk up through the sled into the floor bosses; two M3 x 10 per caster.
@@ -184,7 +184,7 @@ def build():
         sled = sled.cut(cyl_z(M3_CLEAR / 2, Z0 - 1, Z0 + FLOOR_T + 1, hx, hy))
         sled = sled.cut(cq.Workplane("XY").workplane(offset=Z0 - 0.01).center(hx, hy).circle(3.2).workplane(offset=1.71).circle(M3_CLEAR / 2).loft())
     m.add("sled", f"Sled: the floor, {len(pts)} grid dots on a 20 mm pitch for M3 inserts; everything inside bolts to it", "body",
-          sled, DARK, "print", "PETG", note="Inserts only where a module needs one. Lifts out with the wheels on.", ex=(0, 0, -20))
+          sled, DARK, "print", "ASA", note="Inserts only where a module needs one. Lifts out with the wheels on.", ex=(0, 0, -20))
 
     # --- the first two modules: ball casters, bolted up into the grid -----------------------------------------
     for nm, (x, lift) in zip(("front", "rear"), CASTERS):
@@ -193,7 +193,7 @@ def build():
         for y in (-20.0, 20.0):
             fl = fl.cut(cyl_z(M3_CLEAR / 2, Z0 - 4, Z0 + 1, x, y)).cut(cyl_z(3.1, Z0 - 4, Z0 - 1.5, x, y))
         m.add(f"caster_{nm}", f"Caster module, {nm}: cup and flange, two M3 x 10 up into the grid" + (" (1.5 mm high: tip stop)" if lift else ""),
-              "drive", cup.union(fl), PETG, "print", "PETG", note="Print flange down.", ex=(0, 0, -50))
+              "drive", cup.union(fl), PETG, "print", "ASA", note="Print flange down.", ex=(0, 0, -50))
         m.parts[-1]["flip"] = True
         m.add(f"caster_ball_{nm}", f"Caster ball, {nm}: 3/4 in steel", "drive", ball, METAL, mass=28.2, ex=(0, 0, -50))
 
@@ -220,7 +220,7 @@ def coupon():
             g = g.union(cyl_z(1.0, FLOOR_T, FLOOR_T + 1.0, x - 3 + 3 * k, -17.5))
     g = g.cut(cq.Workplane("XY").workplane(offset=-0.01).center(24, 14).circle(3.2).workplane(offset=1.71).circle(M3_CLEAR / 2).loft())
     g = g.cut(cyl_z(M3_CLEAR / 2, -1, FLOOR_T + 1, 24, 14))
-    c.add("coupon_grid", "Grid patch: 3.9 / 4.0 / 4.1 mm insert holes (1, 2, 3 nubs), 20 mm pitch, a countersink", "test", g, DARK, "print", "PETG")
+    c.add("coupon_grid", "Grid patch: 3.9 / 4.0 / 4.1 mm insert holes (1, 2, 3 nubs), 20 mm pitch, a countersink", "test", g, DARK, "print", "ASA")
     p = cyl_z(POST_R, 0, 20, 0, 0).union(box(-8, 8, -8, 8, 0, 3)).cut(cyl_z(M3_CLEAR / 2, -1, 21, 0, 0)).cut(cyl_z(3.0, -1, 3.2, 0, 0))
     c.add("coupon_post", "Corner post, 20 mm (the real one is 45): counterbore on the bed side, M3 clearance", "test", p, CHAR, "print", "ASA")
     k = cyl_z(POST_R, 0, 14, 0, 0).union(box(-8, 8, -8, 8, 0, 3)).cut(cyl_z(INSERT_D / 2, 14 - INSERT_DEPTH, 15, 0, 0))

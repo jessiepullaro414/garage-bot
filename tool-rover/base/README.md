@@ -32,14 +32,15 @@ way it prints, so drop them straight into Bambu Studio. No supports.
 
 | Print | Material | Size, mm | About | How |
 |---|---|---|---|---|
-| `coupon_grid`, `coupon_post`, `coupon_column` | PETG, ASA | small | 10 g | **Print first.** Press an insert into each of the 3.9 / 4.0 / 4.1 mm holes (1, 2, 3 nubs) and pick the one that holds without cracking; screw an M3 x 25 through the post into the column |
+| `coupon_grid`, `coupon_post`, `coupon_column` | ASA | small | 10 g | **Print first.** Press an insert into each of the 3.9 / 4.0 / 4.1 mm holes (1, 2, 3 nubs) and pick the one that holds without cracking; screw an M3 x 25 through the post into the column |
 | `shell_bottom` | ASA | 240 x 170 x 80 | 137 g | Upside down as written. Dark filament for the first 5 mm (the band), then cream |
 | `shell_top` | ASA | 240 x 170 x 45 | 52 g | Upside down as written. Cream for the first 22 mm, then dark (the band and its posts) |
 | `tray_lid` | ASA | 240 x 170 x 21 | 127 g | As it sits. Dark for the 3 mm floor, then orange for the rim |
-| `sled` | PETG | 235 x 165 x 7 | 116 g | Flat |
-| `caster_front`, `caster_rear` | PETG | 52 x 28 x 19 | 10 g each | Flange down; the steel ball snaps in |
+| `sled` | ASA | 235 x 165 x 7 | 98 g | Flat, with a brim: the biggest flat print, the one most likely to lift at the corners |
+| `caster_front`, `caster_rear` | ASA | 52 x 28 x 19 | 8 g each | Flange down; the steel ball snaps in |
 
-The colour changes are filament changes at a layer height (AMS, or a pause in Bambu Studio). If the 4.0 mm hole is wrong,
+Everything is ASA (the owner's choice). Keep the X1C's door and lid closed and the bed at the ASA preset, so the
+long parts don't warp. The colour changes are filament changes at a layer height (AMS, or a pause in Bambu Studio). If the 4.0 mm hole is wrong,
 change `INSERT_D` in the script and rebuild.
 
 Hardware: M3 heat-set inserts about 5.7 mm long (14, plus one for every grid place used); 4 x M3 x 50 socket head
